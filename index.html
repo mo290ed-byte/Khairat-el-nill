@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محطة خيرات النيل — دخول وخروج التلاجات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: linear-gradient(160deg, #fffaf2 0%, #fff1d6 55%, #fef8ec 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .hdr {
+      background: #431407;
+      color: #fffbeb;
+      padding: 14px 16px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(67, 20, 7, 0.2);
+    }
+    .hdr h1 { margin: 0; font-size: 18px; font-weight: 900; }
+    .hdr p { margin: 2px 0 0; font-size: 12px; color: #fde68a; }
+    .nav-btns { display: flex; gap: 8px; }
+    .nav-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-active { background: #fbbf24; color: #0f172a; }
+    .nav-idle { background: rgba(255,255,255,0.16); color: #fff; }
+
+    .card {
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 24px -12px rgba(154, 52, 18, 0.16);
+      margin-bottom: 14px;
+    }
+    .lbl { display: block; font-size: 14px; font-weight: 900; margin-bottom: 6px; color: #0f172a; }
+    .row-flex { display: flex; gap: 8px; align-items: center; }
+    .row-flex > * { flex: 1; }
+    .row-flex > button.shrink { flex: 0 0 auto; }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #fdba74;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #ea580c; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .mode-btn {
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .mode-btn:active { transform: translateY(2px); }
+    .mode-in-active { background: #16a34a; color: #fff; box-shadow: 0 4px 0 #14532d; }
+    .mode-in-idle { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .mode-out-active { background: #ea580c; color: #fff; box-shadow: 0 4px 0 #7c2d12; }
+    .mode-out-idle { background: #ffedd5; color: #7c2d12; border-color: #fdba74; }
+
+    .sub-panel {
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .out-badge-box {
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #9a3412;
+    }
+
+    .info-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 10px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-save-in { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); box-shadow: 0 5px 0 #14532d; }
+    .btn-save-out { background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%); box-shadow: 0 5px 0 #7c2d12; }
+    .btn-save-in:active, .btn-save-out:active { transform: translateY(3px); }
+
+    .cam-btn {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 0;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-link {
+      background: none;
+      border: 0;
+      color: #c2410c;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .footer-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ffedd5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      flex-wrap: wrap;
+    }
+    .undo-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .undo-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .rep-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .rep-tab { padding: 10px; border-radius: 12px; border: 0; font-size: 13px; font-weight: 900; cursor: pointer; }
+    .rep-tab-on { background: #ea580c; color: #fff; }
+    .rep-tab-off { background: #ffedd5; color: #431407; }
+
+    .totals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .tot-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 10px; }
+    .tot-box span { display: block; font-size: 11px; color: #64748b; font-weight: 700; }
+    .tot-box strong { font-size: 16px; font-weight: 900; color: #0f172a; }
+
+    .tbl-wrap { overflow-x: auto; border: 1px solid #fed7aa; border-radius: 14px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; }
+    th { background: #ffedd5; color: #431407; padding: 10px; font-weight: 900; border-bottom: 1px solid #fed7aa; }
+    td { padding: 9px 10px; border-bottom: 1px solid #fff7ed; font-weight: 700; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      padding: 10px 18px;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      display: none;
+    }
+    .hidden { display: none !important; }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+    .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act-sm { padding: 7px 11px; border-radius: 10px; border: 0; font-size: 12px; font-weight: 800; cursor: pointer; color: #fff; }
+    video#camVideo { width: 100%; max-height: 240px; border-radius: 12px; background: #000; object-fit: cover; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="wrap">
+    <header class="hdr no-print">
+      <div>
+        <h1>محطة خيرات النيل</h1>
+        <p>دخول وخروج التلاجات — يعمل بدون نت بعد الفتح الأول</p>
+      </div>
+      <div class="nav-btns">
+        <button id="tabWork" class="nav-btn nav-active" onclick="showScreen('work')">⚡ التشغيل</button>
+        <button id="tabRep" class="nav-btn nav-idle" onclick="showScreen('reports')">📋 الجرد والتقارير</button>
+      </div>
+    </header>
+
+    <section id="screenWork">
+      <div class="card">
+        <label class="lbl" for="barcodeInput">1. الباركود (يُظهر الصنف والحجم والرقم تلقائياً)</label>
+        <div class="row-flex">
+          <input id="barcodeInput" type="text" placeholder="امسح الباركود أو اكتب رقمه..." oninput="updatePreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();updatePreview();}" />
+          <button type="button" class="cam-btn shrink no-print" onclick="toggleCamera()">📷 كاميرا</button>
+        </div>
+
+        <select id="presetSelect" onchange="applyPreset()" class="no-print" style="margin-top:8px; font-size:13px; padding:9px 12px;">
+          <option value="">اختيار سريع من باركودات الشركة المسجلة</option>
+        </select>
+
+        <div id="camPanel" class="sub-panel hidden no-print" style="margin-top:10px; background:#0f172a; border-color:#334155; color:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:800; color:#fde047;">وجّه الكاميرا نحو باركود الخطوط (1D) أو الكود</span>
+            <button type="button" onclick="stopCamera()" style="background:#e11d48; color:#fff; border:0; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; cursor:pointer;">إغلاق</button>
+          </div>
+          <video id="camVideo" autoplay playsinline muted></video>
+          <div id="camStatus" style="font-size:11px; color:#cbd5e1; margin-top:6px;">جاري تشغيل الكاميرا...</div>
+        </div>
+
+        <div id="previewBox" class="info-box">
+          بمجرد قراءة الباركود يظهر هنا: <strong>الصنف • الحجم • رقم البلتة • التسلسل • الوحدات</strong>
+        </div>
+
+        <div class="mode-switch no-print">
+          <button type="button" id="btnModeIn" class="mode-btn mode-in-active" onclick="setMode('IN')">📥 دخول</button>
+          <button type="button" id="btnModeOut" class="mode-btn mode-out-idle" onclick="setMode('OUT')">📤 خروج</button>
+        </div>
+
+        <div id="panelInFridge" class="sub-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="lbl" for="fridgeSelect" style="margin:0;">مكان التلاجة (دخول)</label>
+            <button type="button" class="mini-link no-print" onclick="addFridge()">+ إضافة تلاجة</button>
+          </div>
+          <select id="fridgeSelect"></select>
+        </div>
+
+        <div id="panelOutOnly" class="out-badge-box hidden">
+          📤 خروج
+        </div>
+
+        <button type="button" id="submitBtn" class="submit-btn btn-save-in no-print" onclick="submitMovement()">
+          تسجيل دخول الآن
+        </button>
+
+        <div class="footer-bar no-print">
+          <span id="lastMsg">جاهز للتسجيل الفوري...</span>
+          <button type="button" id="undoBtn" class="undo-btn" onclick="undoAction()" disabled>↩️ تراجع عن الأخيرة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenReports" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0; font-size:17px; font-weight:900;">الجرد والتقارير</h2>
+            <p style="margin:2px 0 0; font-size:12px; color:#64748b;">جرد التلاجات كلها، أو اللي دخل، أو اللي طلع</p>
+          </div>
+          <div class="action-row no-print">
+            <button type="button" class="act-sm" style="background:#059669;" onclick="exportCSV()">📊 تصدير جدول</button>
+            <button type="button" class="act-sm" style="background:#1e293b;" onclick="window.print()">🖨️ طباعة</button>
+            <button type="button" class="act-sm" style="background:#16a34a;" onclick="sendWhatsApp()">📲 واتساب</button>
+          </div>
+        </div>
+
+        <div class="rep-tabs no-print">
+          <button type="button" id="rTabALL" class="rep-tab rep-tab-on" onclick="setRepMode('ALL')">❄️ جرد التلاجات كلها</button>
+          <button type="button" id="rTabIN" class="rep-tab rep-tab-off" onclick="setRepMode('IN')">📥 اللي دخل</button>
+          <button type="button" id="rTabOUT" class="rep-tab rep-tab-off" onclick="setRepMode('OUT')">📤 اللي طلع</button>
+        </div>
+
+        <div class="row-flex no-print" style="margin-bottom:10px;">
+          <select id="repFridge" onchange="renderReport()"><option value="ALL">كل التلاجات</option></select>
+          <input id="repDate" type="date" onchange="renderReport()" />
+        </div>
+
+        <div id="repTotals" class="totals-grid"></div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead id="repHead"></thead>
+            <tbody id="repBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h3 style="margin:0 0 4px; font-size:16px; font-weight:900;">🏷️ تسجيل باركودات الشركة (مرة واحدة)</h3>
+        <p style="margin:0 0 10px; font-size:12px; color:#64748b;">سجّل رقم الباركود مرة واحدة مع الصنف والحجم ورقم البلتة والوحدات، ومن بعدها يتعرف عليه البرنامج تلقائياً</p>
+
+        <form onsubmit="saveCatalogItem(event)">
+          <div class="cat-grid">
+            <input id="catSerial" type="text" required placeholder="رقم الباركود" />
+            <input id="catName" type="text" required placeholder="الصنف (برتقال / يوسفي)" />
+            <input id="catSize" type="text" required placeholder="الحجم (كرتونة 15 كجم)" />
+            <input id="catPallet" type="text" required placeholder="رقم البلتة" />
+            <input id="catUnits" type="number" min="1" required value="60" placeholder="الوحدات" />
+            <button type="submit" class="act-sm" style="background:#ea580c; font-size:13px;">+ حفظ الباركود</button>
+          </div>
+        </form>
+
+        <div class="tbl-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>الباركود</th>
+                <th>الصنف</th>
+                <th>الحجم</th>
+                <th>رقم البلتة</th>
+                <th>الوحدات</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="catBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_KEY = 'khairat_nil_offline_station_v3';
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const DEFAULT_DB = {
+      fridges: ['تلاجة 1', 'تلاجة 2', 'تلاجة 3', 'تلاجة 4'],
+      catalog: [
+        { id: '1', serial: '6221001001', name: 'برتقال صيفي', size: 'كرتونة 15 كجم', pallet: 'P-101', units: 60 },
+        { id: '2', serial: '6221001002', name: 'يوسفي ميركوت', size: 'قفص 10 كجم', pallet: 'P-102', units: 80 }
+      ],
+      logs: []
+    };
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DB));
+        const p = JSON.parse(raw);
+        return {
+          fridges: Array.isArray(p.fridges) && p.fridges.length ? p.fridges : [...DEFAULT_DB.fridges],
+          catalog: Array.isArray(p.catalog) ? p.catalog : [...DEFAULT_DB.catalog],
+          logs: Array.isArray(p.logs) ? p.logs : []
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+    let mode = 'IN';
+    let repMode = 'ALL';
+    let undoSnap = null;
+    let camStream = null;
+    let camTimer = null;
+    let detector = null;
+
+    function toast(msg, ok = true) {
+      const el = document.getElementById('toast');
+      el.style.background = ok ? '#15803d' : '#be123c';
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+    }
+
+    function beep(ok = true) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(ok ? 860 : 220, ctx.currentTime);
+        g.gain.setValueAtTime(0.07, ctx.currentTime);
+        o.start(); o.stop(ctx.currentTime + 0.1);
+      } catch (_) {}
+    }
+
+    function showScreen(name) {
+      const isWork = name === 'work';
+      document.getElementById('screenWork').classList.toggle('hidden', !isWork);
+      document.getElementById('screenReports').classList.toggle('hidden', isWork);
+      document.getElementById('tabWork').className = `nav-btn ${isWork ? 'nav-active' : 'nav-idle'}`;
+      document.getElementById('tabRep').className = `nav-btn ${!isWork ? 'nav-active' : 'nav-idle'}`;
+      if (!isWork) {
+        renderReport();
+        renderCatalog();
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isIn = mode === 'IN';
+      document.getElementById('btnModeIn').className = `mode-btn ${isIn ? 'mode-in-active' : 'mode-in-idle'}`;
+      document.getElementById('btnModeOut').className = `mode-btn ${!isIn ? 'mode-out-active' : 'mode-out-idle'}`;
+
+      document.getElementById('panelInFridge').classList.toggle('hidden', !isIn);
+      document.getElementById('panelOutOnly').classList.toggle('hidden', isIn);
+
+      const subBtn = document.getElementById('submitBtn');
+      subBtn.className = `submit-btn no-print ${isIn ? 'btn-save-in' : 'btn-save-out'}`;
+      subBtn.textContent = isIn ? 'تسجيل دخول الآن' : 'تسجيل خروج الآن';
+    }
+
+    function addFridge() {
+      const name = prompt('اكتب اسم أو رقم التلاجة:', `تلاجة ${db.fridges.length + 1}`);
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!db.fridges.includes(clean)) {
+        db.fridges.push(clean);
+        saveDB();
+        refreshSelectors();
+        document.getElementById('fridgeSelect').value = clean;
+        toast(`تمت إضافة ${clean}`);
+      }
+    }
+
+    function refreshSelectors() {
+      const fSel = document.getElementById('fridgeSelect');
+      const rSel = document.getElementById('repFridge');
+      const pSel = document.getElementById('presetSelect');
+      const prevF = fSel.value;
+
+      fSel.innerHTML = db.fridges.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+      if (prevF && db.fridges.includes(prevF)) fSel.value = prevF;
+
+      const prevR = rSel.value;
+      rSel.innerHTML = `<option value="ALL">كل التلاجات</option>` + db.fridges.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+      if (prevR) rSel.value = prevR;
+
+      pSel.innerHTML = `<option value="">اختيار سريع من باركودات الشركة المسجلة</option>` +
+        db.catalog.map(c => `<option value="${esc(c.serial)}">${esc(`${c.serial} — ${c.name} (${c.size}) • بلتة ${c.pallet}`)}</option>`).join('');
+    }
+
+    function applyPreset() {
+      const val = document.getElementById('presetSelect').value;
+      if (!val) return;
+      document.getElementById('barcodeInput').value = val;
+      updatePreview();
+    }
+
+    function lookupBarcode(raw) {
+      const code = (raw || '').trim();
+      if (!code) return null;
+      const found = db.catalog.find(c => c.serial.toLowerCase() === code.toLowerCase() || c.pallet.toLowerCase() === code.toLowerCase());
+      if (found) {
+        return {
+          known: true,
+          serial: found.serial,
+          name: found.name,
+          size: found.size,
+          pallet: found.pallet,
+          units: Number(found.units) || 60
+        };
+      }
+      return {
+        known: false,
+        serial: code,
+        name: `صنف (${code})`,
+        size: 'عبوة قياسية',
+        pallet: code,
+        units: 60
+      };
+    }
+
+    function updatePreview() {
+      const raw = document.getElementById('barcodeInput').value.trim();
+      const box = document.getElementById('previewBox');
+      if (!raw) {
+        box.innerHTML = `بمجرد قراءة الباركود يظهر هنا: <strong>الصنف • الحجم • رقم البلتة • التسلسل • الوحدات</strong>`;
+        return;
+      }
+      const info = lookupBarcode(raw);
+      const tag = info.known
+        ? `<span style="color:#15803d;">(مسجل في الشركة)</span>`
+        : `<span style="color:#b45309;">(غير مسجل بعد — يمكن إضافته من الجرد والتقارير)</span>`;
+      box.innerHTML = `
+        <strong>الصنف:</strong> ${esc(info.name)} •
+        <strong>الحجم:</strong> ${esc(info.size)} •
+        <strong>البلتة:</strong> ${esc(info.pallet)} •
+        <strong>الباركود:</strong> ${esc(info.serial)} •
+        <strong>الوحدات:</strong> ${info.units} ${tag}
+      `;
+    }
+
+    function submitMovement() {
+      const raw = document.getElementById('barcodeInput').value.trim();
+      if (!raw) {
+        beep(false);
+        toast('امسح أو اكتب الباركود أولاً', false);
+        return;
+      }
+
+      const fridge = mode === 'IN' ? document.getElementById('fridgeSelect').value : 'خروج';
+      if (mode === 'IN' && !fridge) {
+        beep(false);
+        toast('اختر التلاجة أولاً', false);
+        return;
+      }
+
+      const info = lookupBarcode(raw);
+      undoSnap = JSON.parse(JSON.stringify(db.logs));
+      document.getElementById('undoBtn').disabled = false;
+
+      db.logs.unshift({
+        id: `l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: todayStr(),
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        type: mode,
+        fridge,
+        serial: info.serial,
+        name: info.name,
+        size: info.size,
+        pallet: info.pallet,
+        pallets: 1,
+        units: info.units
+      });
+
+      saveDB();
+      beep(true);
+      const actionLabel = mode === 'IN' ? `دخول (${fridge})` : 'خروج';
+      document.getElementById('lastMsg').textContent = `آخر تسجيل: ${actionLabel} — ${info.name} (${info.pallet})`;
+      toast(`تم تسجيل ${actionLabel}`);
+
+      document.getElementById('barcodeInput').value = '';
+      document.getElementById('presetSelect').value = '';
+      updatePreview();
+      document.getElementById('barcodeInput').focus();
+    }
+
+    function undoAction() {
+      if (!undoSnap) return;
+      db.logs = undoSnap;
+      undoSnap = null;
+      document.getElementById('undoBtn').disabled = true;
+      saveDB();
+      document.getElementById('lastMsg').textContent = 'تم التراجع عن آخر حركة';
+      toast('تم التراجع');
+      if (!document.getElementById('screenReports').classList.contains('hidden')) renderReport();
+    }
+
+    async function toggleCamera() {
+      if (camStream) {
+        stopCamera();
+      } else {
+        await startCamera();
+      }
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('الكاميرا غير مدعومة في هذا المتصفح', false);
+        return;
+      }
+      document.getElementById('camPanel').classList.remove('hidden');
+      const statusEl = document.getElementById('camStatus');
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const vid = document.getElementById('camVideo');
+        vid.srcObject = camStream;
+        await vid.play();
+
+        if ('BarcodeDetector' in window) {
+          detector = new BarcodeDetector({
+            formats: ['code_128', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_39', 'codabar', 'itf', 'qr_code']
+          });
+          statusEl.textContent = 'وجّه الكاميرا نحو خطوط الباركود...';
+          camTimer = setInterval(async () => {
+            if (!camStream || vid.readyState < 2) return;
+            try {
+              const codes = await detector.detect(vid);
+              if (codes && codes.length && codes[0].rawValue) {
+                const detectedVal = codes[0].rawValue.trim();
+                document.getElementById('barcodeInput').value = detectedVal;
+                updatePreview();
+                beep(true);
+                stopCamera();
+                toast(`تمت قراءة الباركود: ${detectedVal}`);
+              }
+            } catch (_) {}
+          }, 260);
+        } else {
+          statusEl.textContent = 'الكاميرا مفتوحة للمعاينة؛ اكتب الرقم الظاهر على الباركود أو استخدم قارئ الباركود الخارجي.';
+        }
+      } catch (_) {
+        stopCamera();
+        toast('تعذر فتح الكاميرا — تأكد من إعطاء الإذن', false);
+      }
+    }
+
+    function stopCamera() {
+      if (camTimer) { clearInterval(camTimer); camTimer = null; }
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById('camPanel').classList.add('hidden');
+    }
+
+    function calcFridgeStock() {
+      const map = new Map();
+      for (const l of db.logs) {
+        if (l.type === 'IN' && l.fridge && l.fridge !== 'خروج') {
+          const key = `${l.fridge}||${l.name}||${l.size}||${l.pallet}||${l.serial}`;
+          const cur = map.get(key) || {
+            fridge: l.fridge, name: l.name, size: l.size, pallet: l.pallet, serial: l.serial, pallets: 0, units: 0
+          };
+          cur.pallets += Number(l.pallets) || 1;
+          cur.units += Number(l.units) || 0;
+          map.set(key, cur);
+        } else if (l.type === 'OUT') {
+          for (const [k, cur] of map.entries()) {
+            if (cur.serial === l.serial || cur.pallet === l.pallet) {
+              cur.pallets = Math.max(0, cur.pallets - (Number(l.pallets) || 1));
+              cur.units = Math.max(0, cur.units - (Number(l.units) || 0));
+              map.set(k, cur);
+              break;
+            }
+          }
+        }
+      }
+      return Array.from(map.values()).filter(r => r.pallets > 0 || r.units > 0);
+    }
+
+    function setRepMode(m) {
+      repMode = m;
+      ['ALL', 'IN', 'OUT'].forEach(k => {
+        document.getElementById(`rTab${k}`).className = `rep-tab ${k === m ? 'rep-tab-on' : 'rep-tab-off'}`;
+      });
+      renderReport();
+    }
+
+    function renderReport() {
+      const fFilter = document.getElementById('repFridge').value;
+      const dFilter = document.getElementById('repDate').value || todayStr();
+      const head = document.getElementById('repHead');
+      const body = document.getElementById('repBody');
+      const tot = document.getElementById('repTotals');
+
+      if (repMode === 'ALL') {
+        let rows = calcFridgeStock();
+        if (fFilter !== 'ALL') rows = rows.filter(r => r.fridge === fFilter);
+        const sumP = rows.reduce((s, r) => s + r.pallets, 0);
+        const sumU = rows.reduce((s, r) => s + r.units, 0);
+        tot.innerHTML = `
+          <div class="tot-box"><span>عدد البنود</span><strong>${rows.length}</strong></div>
+          <div class="tot-box"><span>إجمالي البلتات</span><strong>${sumP}</strong></div>
+          <div class="tot-box"><span>إجمالي الوحدات</span><strong>${sumU.toLocaleString()}</strong></div>
+        `;
+        head.innerHTML = `<tr><th>التلاجة</th><th>الصنف</th><th>الحجم</th><th>البلتة</th><th>الباركود</th><th>البلتات</th><th>الوحدات</th></tr>`;
+        body.innerHTML = rows.length
+          ? rows.map(r => `<tr><td>${esc(r.fridge)}</td><td>${esc(r.name)}</td><td>${esc(r.size)}</td><td>${esc(r.pallet)}</td><td>${esc(r.serial)}</td><td>${r.pallets}</td><td>${r.units.toLocaleString()}</td></tr>`).join('')
+          : `<tr><td colspan="7" style="text-align:center; padding:18px; color:#64748b;">لا يوجد رصيد متبقي في التلاجات</td></tr>`;
+      } else {
+        let rows = db.logs.filter(l => l.type === repMode && l.date === dFilter);
+        if (repMode === 'IN' && fFilter !== 'ALL') rows = rows.filter(l => l.fridge === fFilter);
+        const sumP = rows.reduce((s, r) => s + (Number(r.pallets) || 1), 0);
+        const sumU = rows.reduce((s, r) => s + (Number(r.units) || 0), 0);
+        tot.innerHTML = `
+          <div class="tot-box"><span>عدد الحركات</span><strong>${rows.length}</strong></div>
+          <div class="tot-box"><span>البلتات</span><strong>${sumP}</strong></div>
+          <div class="tot-box"><span>الوحدات</span><strong>${sumU.toLocaleString()}</strong></div>
+        `;
+        head.innerHTML = `<tr><th>الوقت</th><th>البيان</th><th>الصنف</th><th>الحجم</th><th>البلتة</th><th>الباركود</th><th>الوحدات</th></tr>`;
+        body.innerHTML = rows.length
+          ? rows.map(r => `<tr><td>${esc(r.time || r.date)}</td><td>${esc(r.type === 'IN' ? r.fridge : 'خروج')}</td><td>${esc(r.name)}</td><td>${esc(r.size)}</td><td>${esc(r.pallet)}</td><td>${esc(r.serial)}</td><td>${Number(r.units).toLocaleString()}</td></tr>`).join('')
+          : `<tr><td colspan="7" style="text-align:center; padding:18px; color:#64748b;">لا توجد حركات في هذا التاريخ</td></tr>`;
+      }
+    }
+
+    function saveCatalogItem(e) {
+      e.preventDefault();
+      const serial = document.getElementById('catSerial').value.trim();
+      const name = document.getElementById('catName').value.trim();
+      const size = document.getElementById('catSize').value.trim();
+      const pallet = document.getElementById('catPallet').value.trim();
+      const units = Math.max(1, parseInt(document.getElementById('catUnits').value, 10) || 60);
+
+      const idx = db.catalog.findIndex(c => c.serial.toLowerCase() === serial.toLowerCase());
+      const item = { id: idx >= 0 ? db.catalog[idx].id : `c_${Date.now()}`, serial, name, size, pallet, units };
+      if (idx >= 0) db.catalog[idx] = item;
+      else db.catalog.unshift(item);
+
+      saveDB();
+      refreshSelectors();
+      renderCatalog();
+      updatePreview();
+      e.target.reset();
+      document.getElementById('catUnits').value = '60';
+      toast('تم حفظ الباركود');
+    }
+
+    function deleteCatalogItem(id) {
+      db.catalog = db.catalog.filter(c => c.id !== id);
+      saveDB();
+      refreshSelectors();
+      renderCatalog();
+      toast('تم حذف الباركود');
+    }
+
+    function renderCatalog() {
+      const tb = document.getElementById('catBody');
+      tb.innerHTML = db.catalog.length
+        ? db.catalog.map(c => `
+            <tr>
+              <td>${esc(c.serial)}</td>
+              <td>${esc(c.name)}</td>
+              <td>${esc(c.size)}</td>
+              <td>${esc(c.pallet)}</td>
+              <td>${c.units}</td>
+              <td><button type="button" class="act-sm" style="background:#dc2626;" onclick="deleteCatalogItem('${esc(c.id)}')">حذف</button></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" style="text-align:center; padding:14px; color:#64748b;">لا توجد باركودات مسجلة</td></tr>`;
+    }
+
+    function exportCSV() {
+      const stock = calcFridgeStock();
+      const lines = ['﻿التلاجة,الصنف,الحجم,رقم البلتة,الباركود,البلتات,الوحدات'];
+      stock.forEach(r => {
+        lines.push([r.fridge, r.name, r.size, r.pallet, r.serial, r.pallets, r.units]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      const blob = new Blob([lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `khairat-stock-${todayStr()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 800);
+      toast('تم تصدير ملف الجدول');
+    }
+
+    function sendWhatsApp() {
+      const d = todayStr();
+      const stock = calcFridgeStock();
+      const totP = stock.reduce((s, r) => s + r.pallets, 0);
+      const totU = stock.reduce((s, r) => s + r.units, 0);
+      const inCount = db.logs.filter(l => l.date === d && l.type === 'IN').length;
+      const outCount = db.logs.filter(l => l.date === d && l.type === 'OUT').length;
+      const text = [
+        `*محطة خيرات النيل — تقرير (${d})*`,
+        `إجمالي رصيد التلاجات: *${totP} بلتة* (${totU.toLocaleString()} وحدة)`,
+        `حركات الدخول: *${inCount}*`,
+        `حركات الخروج: *${outCount}*`
+      ].join('
+');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('repDate').value = todayStr();
+    refreshSelectors();
+    setMode('IN');
+    updatePreview();
+  </script>
+</body>
+</html>

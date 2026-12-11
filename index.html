@@ -1,796 +1,447 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>محطة خيرات النيل — دخول وخروج الثلاجات</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محطة خيرات النيل</title>
+<style>
     :root {
-      --bg-1: #fffaf2;
-      --bg-2: #fff1d6;
-      --ink: #1e1b18;
-      --muted: #6b5e53;
-      --brand: #431407;
-      --brand-2: #7c2d12;
-      --accent: #ea580c;
-      --in-bg: #dcfce7;
-      --in-ink: #14532d;
-      --in-border: #16a34a;
-      --out-bg: #ffedd5;
-      --out-ink: #7c2d12;
-      --out-border: #ea580c;
-      --card: #ffffff;
-      --line: #e7dccb;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Cairo', Tahoma, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+        --bg-gradient: linear-gradient(135deg, #2d1808 0%, #d35400 50%, #27ae60 100%);
+        --glass-bg: rgba(255, 255, 255, 0.12);
+        --glass-border: rgba(255, 255, 255, 0.2);
+        --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        --text-color: #ffffff;
+        --accent-color: #e67e22;
+        --accent-hover: #d35400;
+        --success-color: #2ecc71;
+        --danger-color: #e74c3c;
     }
 
     body {
-      margin: 0;
-      padding: 14px;
-      min-height: 100vh;
-      color: var(--ink);
-      background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 55%, #fef8ec 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg-gradient);
+        background-attachment: fixed;
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
+    .container {
+        width: 95%;
+        max-width: 600px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: var(--glass-shadow);
     }
 
-    .hdr {
-      background: var(--brand);
-      color: #fffbeb;
-      padding: 14px 16px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(67, 20, 7, 0.2);
+    header {
+        text-align: center;
+        border-bottom: 1px solid var(--glass-border);
+        padding-bottom: 15px;
+        margin-bottom: 20px;
     }
 
-    .hdr h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 900;
+    h1 {
+        margin: 0 0 5px 0;
+        font-size: 1.8rem;
+        background: linear-gradient(to right, #f1c40f, #e67e22);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
-    .hdr p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: #fde68a;
+    p.subtitle {
+        margin: 0;
+        font-size: 0.9rem;
+        opacity: 0.8;
     }
 
-    .nav-btns {
-      display: flex;
-      gap: 8px;
+    .nav-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
     }
 
-    .nav-btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      background: #fffbeb;
-      color: var(--brand);
-      transition: 0.2s ease;
+    .tab-btn {
+        flex: 1;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text-color);
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 1rem;
+        cursor: pointer;
+        backdrop-filter: blur(5px);
+        transition: all 0.3s;
     }
 
-    .nav-btn.active {
-      background: var(--accent);
-      color: #ffffff;
+    .tab-btn.active, .tab-btn:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-color);
     }
 
-    .panel {
-      background: var(--card);
-      border: 1.5px solid var(--line);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 18px rgba(67, 20, 7, 0.05);
+    .section {
+        margin-bottom: 25px;
     }
 
-    .step-title {
-      font-size: 15px;
-      font-weight: 900;
-      margin: 0 0 10px;
-      color: var(--brand);
+    h2 {
+        font-size: 1.15rem;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
-    .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+    .grid-2, .grid-4 {
+        display: grid;
+        gap: 10px;
     }
 
-    .mode-btn {
-      border: 2.5px solid #d6c7b2;
-      border-radius: 16px;
-      padding: 15px 12px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      background: #faf6ef;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .btn {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text-color);
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 1rem;
+        cursor: pointer;
+        backdrop-filter: blur(5px);
+        text-align: center;
+        transition: all 0.3s;
     }
 
-    .mode-btn.in.active {
-      background: var(--in-bg);
-      color: var(--in-ink);
-      border-color: var(--in-border);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
-      transform: scale(1.01);
+    .btn.active {
+        background: rgba(46, 204, 113, 0.3);
+        border-color: var(--success-color);
+        box-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
     }
 
-    .mode-btn.out.active {
-      background: var(--out-bg);
-      color: var(--out-ink);
-      border-color: var(--out-border);
-      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
-      transform: scale(1.01);
+    .btn-action.active {
+        background: rgba(230, 126, 34, 0.3);
+        border-color: var(--accent-color);
     }
 
-    .grade-btn.active {
-      background: #fef3c7;
-      color: #78350f;
-      border-color: #d97706;
-      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
-      transform: scale(1.01);
+    .btn:hover {
+        background: rgba(255, 255, 255, 0.2);
     }
 
-    .row-flex {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-      margin-bottom: 10px;
+    input, select {
+        width: 100%;
+        padding: 15px;
+        box-sizing: border-box;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        color: var(--text-color);
+        font-size: 1rem;
+        backdrop-filter: blur(5px);
+        outline: none;
     }
 
-    input[type="text"],
-    select {
-      width: 100%;
-      border: 1.5px solid #cbbba4;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-      background: #fffdf9;
-      outline: none;
+    input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
     }
 
-    input[type="text"]:focus,
-    select:focus {
-      border-color: var(--accent);
-      background: #ffffff;
+    input:focus {
+        border-color: var(--accent-color);
     }
 
-    .btn-cam {
-      border: 0;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-      background: var(--brand);
-      color: #fffbeb;
-      white-space: nowrap;
+    .submit-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        border: none;
+        color: #fff;
+        padding: 18px;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        transition: transform 0.2s;
     }
 
-    .btn-cam.running {
-      background: #b91c1c;
+    .submit-btn:active {
+        transform: scale(0.98);
     }
 
-    #camera-box {
-      display: none;
-      margin-bottom: 10px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid var(--brand);
-      background: #000;
+    .hidden { display: none; }
+
+    .stat-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        backdrop-filter: blur(5px);
     }
 
-    #camera-video {
-      width: 100%;
-      max-height: 260px;
-      display: block;
-      object-fit: cover;
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #f1c40f;
     }
 
-    .cam-status {
-      font-size: 12px;
-      font-weight: 700;
-      color: #fde68a;
-      background: #290c04;
-      padding: 6px 10px;
-      text-align: center;
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
     }
 
-    .item-box {
-      background: #f8f3ea;
-      border: 1px dashed #c7b59c;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--brand-2);
-      margin-bottom: 12px;
-      min-height: 42px;
-      display: flex;
-      align-items: center;
-    }
-
-    .fridge-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .btn-mini {
-      border: 1px solid var(--accent);
-      background: #fff7ed;
-      color: var(--brand-2);
-      border-radius: 9px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-submit {
-      width: 100%;
-      border: 0;
-      border-radius: 14px;
-      padding: 15px;
-      font-size: 16px;
-      font-weight: 900;
-      color: #ffffff;
-      cursor: pointer;
-      background: var(--in-border);
-      transition: 0.15s ease;
-    }
-
-    .btn-submit.out-mode {
-      background: var(--out-border);
-    }
-
-    .btn-submit:active {
-      transform: scale(0.99);
-    }
-
-    .toast {
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      text-align: center;
-      min-height: 20px;
-      color: var(--in-ink);
-    }
-
-    .toast.err {
-      color: #b91c1c;
+    .log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 300px;
+        overflow-y: auto;
     }
 
     .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid #eadfce;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      background: #fffdf9;
-      font-size: 13px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      white-space: nowrap;
+    .export-btn {
+        background: var(--accent-hover);
+        margin-top: 15px;
     }
-
-    .badge.in {
-      background: var(--in-bg);
-      color: var(--in-ink);
-    }
-
-    .badge.out {
-      background: var(--out-bg);
-      color: var(--out-ink);
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .rep-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-  </style>
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hdr">
-      <div>
+
+<div class="container">
+    <header>
         <h1>محطة خيرات النيل</h1>
-        <p>دخول وخروج الثلاجات — مسح متواصل وحفظ تلقائي</p>
-      </div>
-      <div class="nav-btns">
-        <button type="button" class="nav-btn active" id="tab-run-btn" onclick="switchTab('run')">التشغيل</button>
-        <button type="button" class="nav-btn" id="tab-rep-btn" onclick="switchTab('rep')">الجرد والتقارير</button>
-      </div>
+        <p class="subtitle">دخول وخروج الثلاجات — حصر ذكي وحفظ تلقائي</p>
     </header>
 
-    <section id="tab-run">
-      <div class="panel">
-        <div class="step-title">1. نوع الحركة والفرز (ثابت تلقائياً)</div>
-        <div class="mode-grid">
-          <button type="button" class="mode-btn in active" id="btn-in" onclick="setMode('in')">
-            <span>دخول ثلاجة</span>
-          </button>
-          <button type="button" class="mode-btn out" id="btn-out" onclick="setMode('out')">
-            <span>خروج ثلاجة</span>
-          </button>
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('operation')">التشغيل</button>
+        <button class="tab-btn" onclick="switchTab('inventory')">الجرد والتقارير</button>
+    </div>
+
+    <!-- Operation Tab -->
+    <div id="operation-tab" class="tab-content">
+        <div class="section">
+            <h2>1. نوع الحركة والفرز</h2>
+            <div class="grid-2">
+                <button class="btn btn-action active" id="btn-in" onclick="setMovement('in')">دخول ثلاجة</button>
+                <button class="btn btn-action" id="btn-out" onclick="setMovement('out')">خروج ثلاجة</button>
+            </div>
+            <div class="grid-2" style="margin-top: 10px;">
+                <button class="btn btn-grade active" id="btn-grade1" onclick="setGrade('درجة أولى')">فرز: درجة أولى</button>
+                <button class="btn btn-grade" id="btn-grade2" onclick="setGrade('درجة ثانية')">فرز: درجة ثانية</button>
+            </div>
         </div>
 
-        <div class="mode-grid" style="margin-bottom:14px;">
-          <button type="button" class="mode-btn grade-btn active" id="btn-grade-1" onclick="setGrade('درجة أولى')">
-            <span>فرز: درجة أولى</span>
-          </button>
-          <button type="button" class="mode-btn grade-btn" id="btn-grade-2" onclick="setGrade('درجة ثانية')">
-            <span>فرز: درجة ثانية</span>
-          </button>
+        <div class="section">
+            <h2>2. مكان الثلاجة</h2>
+            <div style="display: flex; gap: 10px;">
+                <select id="fridge-select" style="flex: 1;">
+                    <option>ثلاجة 1 - عنبر أ</option>
+                </select>
+                <button class="btn" style="padding: 10px;" onclick="addFridge()">+ إضافة ثلاجة</button>
+            </div>
         </div>
 
-        <div id="fridge-block">
-          <div class="fridge-header">
-            <label for="fridge-select" class="step-title" style="margin:0;">2. مكان الثلاجة</label>
-            <button type="button" class="btn-mini" onclick="addFridge()">+ إضافة ثلاجة</button>
-          </div>
-          <div style="margin-bottom:12px;">
-            <select id="fridge-select" onchange="saveFridge()"></select>
-          </div>
+        <div class="section">
+            <h2>3. الصنف، الحجم، والكمية</h2>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <select id="item-select">
+                    <option value="">اختر الصنف السريع...</option>
+                    <option value="برتقال أبو سرة">برتقال أبو سرة</option>
+                    <option value="يوسفي بلدي">يوسفي بلدي</option>
+                    <option value="ليمون أضاليا">ليمون أضاليا</option>
+                </select>
+                <select id="size-select">
+                    <option value="">اختر حجم الصندوق...</option>
+                    <option value="13">حجم 13</option>
+                    <option value="17">حجم 17</option>
+                </select>
+                <input type="number" id="qty-input" placeholder="الكمية (عدد الصناديق)" value="1">
+            </div>
         </div>
 
-        <div class="step-title">3. الباركود والكاميرا</div>
-        <div id="camera-box">
-          <video id="camera-video" playsinline muted></video>
-          <div class="cam-status" id="cam-status">الكاميرا جاهزة للمسح المتواصل...</div>
+        <button class="submit-btn" onclick="registerMovement()">تسجيل العملية الآن</button>
+    </div>
+
+    <!-- Inventory Tab -->
+    <div id="inventory-tab" class="tab-content hidden">
+        <div class="section">
+            <h2>ملخص اليوم</h2>
+            <div class="grid-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-in">0</div>
+                    <div class="stat-label">دخل اليوم (صندوق)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-out">0</div>
+                    <div class="stat-label">خرج اليوم (صندوق)</div>
+                </div>
+            </div>
         </div>
 
-        <div class="row-flex">
-          <input
-            type="text"
-            id="barcode-input"
-            placeholder="امسح الباركود أو اكتب رقمه واضغط Enter..."
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleBarcodeInput(this.value, true); }"
-            oninput="handleBarcodeInput(this.value, false)"
-          />
-          <button type="button" class="btn-cam" id="cam-toggle-btn" onclick="toggleCamera()">كاميرا</button>
+        <div class="section">
+            <h2>الجرد الفعلي حسب الحجم والفرز</h2>
+            <div id="inventory-list" class="log-list" style="max-height: 200px;">
+                <!-- Will be populated dynamically -->
+            </div>
         </div>
 
-        <div style="margin-bottom:10px;">
-          <select id="quick-barcode" onchange="pickQuickBarcode(this.value)">
-            <option value="">اختيار سريع من الأصناف المسجلة...</option>
-            <option value="PNL-101|برتقال أبو سرة|ميديم|50">برتقال أبو سرة — ميديم (50 وحدة)</option>
-            <option value="PNL-102|يوسفي بلدي|سمول|40">يوسفي بلدي — سمول (40 وحدة)</option>
-            <option value="PNL-103|ليمون أضاليا|لارج|35">ليمون أضاليا — لارج (35 وحدة)</option>
-          </select>
+        <div class="section">
+            <h2>آخر الحركات المسجلة</h2>
+            <div id="logs-container" class="log-list"></div>
         </div>
 
-        <div class="item-box" id="item-summary">
-          بمجرد قراءة الباركود يظهر هنا: الصنف • الفرز • الحجم • الوحدات • الثلاجة
-        </div>
+        <button class="btn export-btn" style="width: 100%;" onclick="exportCSV()">تصدير الجرد (CSV)</button>
+    </div>
+</div>
 
-        <button type="button" class="btn-submit" id="submit-btn" onclick="recordCurrent(true)">
-          تسجيل الدخول الآن
-        </button>
-        <div class="toast" id="toast"></div>
-      </div>
-
-      <div class="panel">
-        <div class="step-title">آخر الحركات المسجلة</div>
-        <div id="logs-list"></div>
-      </div>
-    </section>
-
-    <section id="tab-rep" style="display:none;">
-      <div class="panel">
-        <div class="step-title">الجرد والتقارير</div>
-        <div class="rep-actions">
-          <button type="button" class="btn-mini" onclick="exportCSV()">تصدير CSV</button>
-          <button type="button" class="btn-mini" onclick="clearLogs()">مسح السجل</button>
-        </div>
-        <div id="report-summary" class="muted" style="margin-bottom:10px;"></div>
-        <div id="report-list"></div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const STORAGE_MODE = 'khairat_nil_mode_v2';
-    const STORAGE_GRADE = 'khairat_nil_grade_v2';
-    const STORAGE_FRIDGE = 'khairat_nil_fridge_v2';
-    const STORAGE_FRIDGES = 'khairat_nil_fridges_list_v2';
-    const STORAGE_LOGS = 'khairat_nil_logs_v2';
-
-    const CATALOG = {
-      'PNL-101': { name: 'برتقال أبو سرة', size: 'ميديم', units: 50 },
-      'PNL-102': { name: 'يوسفي بلدي', size: 'سمول', units: 40 },
-      'PNL-103': { name: 'ليمون أضاليا', size: 'لارج', units: 35 }
+<script>
+    let state = {
+        movement: 'in', // 'in' or 'out'
+        grade: 'درجة أولى',
+        fridge: 'ثلاجة 1 - عنبر أ',
+        inventory: {}, // Format: { "صنف|حجم|درجة|ثلاجة": qty }
+        logs: []
     };
 
-    let mode = localStorage.getItem(STORAGE_MODE) === 'out' ? 'out' : 'in';
-    let grade = localStorage.getItem(STORAGE_GRADE) === 'درجة ثانية' ? 'درجة ثانية' : 'درجة أولى';
-    let fridges = JSON.parse(localStorage.getItem(STORAGE_FRIDGES) || '["ثلاجة 1 - عنبر أ", "ثلاجة 2 - عنبر ب"]');
-    let selectedFridge = localStorage.getItem(STORAGE_FRIDGE) || fridges[0] || 'ثلاجة 1';
-    let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]');
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
 
-    let cameraActive = false;
-    let mediaStream = null;
-    let scanTimer = null;
-    let lastScannedCode = '';
-    let lastScannedAt = 0;
-
-    function renderFridges() {
-      const sel = document.getElementById('fridge-select');
-      if (!fridges.length) fridges = ['ثلاجة 1'];
-      if (!fridges.includes(selectedFridge)) selectedFridge = fridges[0];
-      sel.innerHTML = fridges.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
-      sel.value = selectedFridge;
-      localStorage.setItem(STORAGE_FRIDGES, JSON.stringify(fridges));
-      localStorage.setItem(STORAGE_FRIDGE, selectedFridge);
+        if (tabName === 'operation') {
+            document.getElementById('operation-tab').classList.remove('hidden');
+        } else {
+            document.getElementById('inventory-tab').classList.remove('hidden');
+            updateInventoryUI();
+        }
+        event.currentTarget.classList.add('active');
     }
 
-    function saveFridge() {
-      selectedFridge = document.getElementById('fridge-select').value;
-      localStorage.setItem(STORAGE_FRIDGE, selectedFridge);
-      updateItemSummary(document.getElementById('barcode-input').value.trim());
+    function setMovement(type) {
+        state.movement = type;
+        document.getElementById('btn-in').classList.add('active');
+        document.getElementById('btn-out').classList.add('active');
+        if (type === 'in') document.getElementById('btn-out').classList.remove('active');
+        else document.getElementById('btn-in').classList.remove('active');
+    }
+
+    function setGrade(grade) {
+        state.grade = grade;
+        document.getElementById('btn-grade1').classList.toggle('active', grade === 'درجة أولى');
+        document.getElementById('btn-grade2').classList.toggle('active', grade === 'درجة ثانية');
     }
 
     function addFridge() {
-      const name = prompt('اكتب اسم الثلاجة الجديدة:');
-      if (!name || !name.trim()) return;
-      const clean = name.trim();
-      if (!fridges.includes(clean)) fridges.push(clean);
-      selectedFridge = clean;
-      renderFridges();
-      showToast(`تمت إضافة "${clean}" واختيارها`);
+        const name = prompt("أدخل اسم الثلاجة الجديدة:");
+        if (name) {
+            const select = document.getElementById('fridge-select');
+            const option = document.createElement('option');
+            option.value = name;
+            option.text = name;
+            select.add(option);
+            select.value = name;
+        }
     }
 
-    function setMode(nextMode) {
-      mode = nextMode === 'out' ? 'out' : 'in';
-      localStorage.setItem(STORAGE_MODE, mode);
-      applyModeUI();
-      updateItemSummary(document.getElementById('barcode-input').value.trim());
-    }
+    function registerMovement() {
+        const item = document.getElementById('item-select').value;
+        const size = document.getElementById('size-select').value;
+        const qty = parseInt(document.getElementById('qty-input').value);
+        state.fridge = document.getElementById('fridge-select').value;
 
-    function setGrade(nextGrade) {
-      grade = nextGrade === 'درجة ثانية' ? 'درجة ثانية' : 'درجة أولى';
-      localStorage.setItem(STORAGE_GRADE, grade);
-      applyGradeUI();
-      updateItemSummary(document.getElementById('barcode-input').value.trim());
-    }
+        if (!item || !size || !qty || qty <= 0) {
+            alert('يرجى اختيار الصنف والحجم وتحديد الكمية بشكل صحيح.');
+            return;
+        }
 
-    function applyGradeUI() {
-      document.getElementById('btn-grade-1').classList.toggle('active', grade === 'درجة أولى');
-      document.getElementById('btn-grade-2').classList.toggle('active', grade === 'درجة ثانية');
-    }
+        const key = `${item} (حجم ${size})|${state.grade}|${state.fridge}`;
+        
+        if (state.movement === 'in') {
+            state.inventory[key] = (state.inventory[key] || 0) + qty;
+        } else {
+            state.inventory[key] = Math.max(0, (state.inventory[key] || 0) - qty);
+        }
 
-    function applyModeUI() {
-      const btnIn = document.getElementById('btn-in');
-      const btnOut = document.getElementById('btn-out');
-      const submitBtn = document.getElementById('submit-btn');
-      const fridgeBlock = document.getElementById('fridge-block');
-
-      btnIn.classList.toggle('active', mode === 'in');
-      btnOut.classList.toggle('active', mode === 'out');
-
-      if (mode === 'in') {
-        submitBtn.textContent = 'تسجيل الدخول الآن';
-        submitBtn.classList.remove('out-mode');
-        fridgeBlock.style.display = 'block';
-      } else {
-        submitBtn.textContent = 'تسجيل الخروج الآن';
-        submitBtn.classList.add('out-mode');
-        fridgeBlock.style.display = 'none';
-      }
-    }
-
-    function parseItem(rawCode) {
-      const code = (rawCode || '').trim();
-      if (!code) return null;
-      if (CATALOG[code]) {
-        return { code, ...CATALOG[code] };
-      }
-      const parts = code.split('-');
-      if (parts.length >= 3) {
-        return {
-          code,
-          name: parts[0],
-          size: parts[1],
-          units: parts[2]
+        const logEntry = {
+            id: Date.now(),
+            time: new Date().toLocaleTimeString('ar-EG'),
+            movement: state.movement === 'in' ? 'دخول' : 'خروج',
+            item,
+            size,
+            grade: state.grade,
+            fridge: state.fridge,
+            qty
         };
-      }
-      return {
-        code,
-        name: `صنف (${code})`,
-        size: 'قياسي',
-        units: 1
-      };
+
+        state.logs.unshift(logEntry);
+        
+        // Update stats
+        if (state.movement === 'in') {
+            document.getElementById('stat-in').innerText = parseInt(document.getElementById('stat-in').innerText) + qty;
+        } else {
+            document.getElementById('stat-out').innerText = parseInt(document.getElementById('stat-out').innerText) + qty;
+        }
+
+        updateInventoryUI();
+        alert('تم تسجيل الحركة بنجاح.');
+        document.getElementById('qty-input').value = 1;
     }
 
-    function updateItemSummary(rawCode) {
-      const box = document.getElementById('item-summary');
-      const info = parseItem(rawCode);
-      if (!info) {
-        box.textContent = 'بمجرد قراءة الباركود يظهر هنا: الصنف • الفرز • الحجم • الوحدات • الثلاجة';
-        return;
-      }
-      const locText = mode === 'in' ? ` • ${selectedFridge}` : ' • خروج';
-      box.textContent = `${info.name} • ${grade} • حجم: ${info.size} • وحدات: ${info.units}${locText}`;
-    }
+    function updateInventoryUI() {
+        const invList = document.getElementById('inventory-list');
+        invList.innerHTML = '';
+        
+        for (const [key, qty] of Object.entries(state.inventory)) {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `<span><strong>${key}</strong></span> <span>الرصيد: ${qty} صندوق</span>`;
+            invList.appendChild(div);
+        }
 
-    function pickQuickBarcode(val) {
-      if (!val) return;
-      const [code, name, size, units] = val.split('|');
-      CATALOG[code] = { name, size, units: Number(units) || 1 };
-      document.getElementById('barcode-input').value = code;
-      updateItemSummary(code);
-      recordCurrent(true);
-      document.getElementById('quick-barcode').value = '';
-    }
-
-    function handleBarcodeInput(val, autoSave) {
-      const clean = (val || '').trim();
-      updateItemSummary(clean);
-      if (autoSave && clean) {
-        recordCurrent(true);
-      }
-    }
-
-    function recordCurrent(resetInput) {
-      const inputEl = document.getElementById('barcode-input');
-      const raw = inputEl.value.trim();
-      if (!raw) {
-        showToast('امسح باركود أو اكتب رقمه أولاً', true);
-        return;
-      }
-
-      const info = parseItem(raw);
-      const entry = {
-        id: Date.now() + Math.random(),
-        mode,
-        grade,
-        code: info.code,
-        name: info.name,
-        size: info.size,
-        units: info.units,
-        fridge: mode === 'in' ? selectedFridge : 'خروج',
-        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      };
-
-      logs.unshift(entry);
-      logs = logs.slice(0, 200);
-      localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
-
-      renderLogs();
-      renderReport();
-      showToast(`تم تسجيل ${mode === 'in' ? 'دخول' : 'خروج'} (${grade}): ${info.name} (${info.code})`);
-
-      if (resetInput) {
-        inputEl.value = '';
-        updateItemSummary('');
-        inputEl.focus();
-      }
-    }
-
-    function renderLogs() {
-      const wrap = document.getElementById('logs-list');
-      if (!logs.length) {
-        wrap.innerHTML = '<div class="muted">لا توجد حركات مسجلة بعد.</div>';
-        return;
-      }
-      wrap.innerHTML = logs.slice(0, 25).map(item => `
-        <div class="log-item">
-          <div>
-            <div><strong>${escapeHtml(item.name)}</strong> <span class="muted">(${escapeHtml(item.code)})</span></div>
-            <div class="muted">${escapeHtml(item.grade || 'درجة أولى')} • ${escapeHtml(item.size)} • ${escapeHtml(String(item.units))} وحدة • ${escapeHtml(item.fridge)} • ${escapeHtml(item.time)}</div>
-          </div>
-          <span class="badge ${item.mode}">${item.mode === 'in' ? 'دخول' : 'خروج'}</span>
-        </div>
-      `).join('');
-    }
-
-    function renderReport() {
-      const inCount = logs.filter(x => x.mode === 'in').length;
-      const outCount = logs.filter(x => x.mode === 'out').length;
-      const g1Count = logs.filter(x => (x.grade || 'درجة أولى') === 'درجة أولى').length;
-      const g2Count = logs.filter(x => x.grade === 'درجة ثانية').length;
-      document.getElementById('report-summary').textContent =
-        `إجمالي الحركات: ${logs.length} | دخول: ${inCount} | خروج: ${outCount} | درجة أولى: ${g1Count} | درجة ثانية: ${g2Count}`;
-
-      const repWrap = document.getElementById('report-list');
-      if (!logs.length) {
-        repWrap.innerHTML = '<div class="muted">لا توجد بيانات للعرض.</div>';
-        return;
-      }
-      repWrap.innerHTML = logs.map(item => `
-        <div class="log-item">
-          <div>
-            <strong>${escapeHtml(item.code)}</strong> — ${escapeHtml(item.name)} (${escapeHtml(item.grade || 'درجة أولى')} • ${escapeHtml(item.fridge)})
-            <div class="muted">${escapeHtml(item.time)}</div>
-          </div>
-          <span class="badge ${item.mode}">${item.mode === 'in' ? 'دخول' : 'خروج'}</span>
-        </div>
-      `).join('');
-    }
-
-    function clearLogs() {
-      if (!confirm('هل تريد مسح سجل الحركات؟')) return;
-      logs = [];
-      localStorage.removeItem(STORAGE_LOGS);
-      renderLogs();
-      renderReport();
-      showToast('تم مسح السجل');
+        const logsContainer = document.getElementById('logs-container');
+        logsContainer.innerHTML = '';
+        state.logs.slice(0, 10).forEach(log => {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `
+                <span>${log.item} - ${log.grade} (${log.fridge})</span>
+                <span style="color: ${log.movement === 'دخول' ? '#2ecc71' : '#e74c3c'}">${log.movement}: ${log.qty}</span>
+            `;
+            logsContainer.appendChild(div);
+        });
     }
 
     function exportCSV() {
-      if (!logs.length) {
-        showToast('لا توجد بيانات لتصديرها', true);
-        return;
-      }
-      const rows = [
-        ['النوع', 'الفرز', 'الباركود', 'الصنف', 'الحجم', 'الوحدات', 'الثلاجة', 'الوقت'],
-        ...logs.map(x => [
-          x.mode === 'in' ? 'دخول' : 'خروج',
-          x.grade || 'درجة أولى',
-          x.code,
-          x.name,
-          x.size,
-          x.units,
-          x.fridge,
-          x.time
-        ])
-      ];
-      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'khairat-nil-logs.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+        let csv = 'الصنف والحجم, الدرجة, الثلاجة, الرصيد\n';
+        for (const [key, qty] of Object.entries(state.inventory)) {
+            const parts = key.split('|');
+            csv += `"${parts[0]}","${parts[1]}","${parts[2]}",${qty}\n`;
+        }
+
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "جرد_المحطة.csv";
+        link.click();
     }
+</script>
 
-    async function toggleCamera() {
-      if (cameraActive) {
-        stopCamera();
-      } else {
-        await startCamera();
-      }
-    }
-
-    async function startCamera() {
-      const box = document.getElementById('camera-box');
-      const video = document.getElementById('camera-video');
-      const status = document.getElementById('cam-status');
-      const btn = document.getElementById('cam-toggle-btn');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('المتصفح لا يدعم الكاميرا المباشرة هنا؛ اكتب الباركود أو استخدم القارئ', true);
-        return;
-      }
-
-      try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        video.srcObject = mediaStream;
-        await video.play();
-        cameraActive = true;
-        box.style.display = 'block';
-        btn.textContent = 'إيقاف';
-        btn.classList.add('running');
-        status.textContent = 'الكاميرا تعمل — وجّهها نحو الباركود للمسح المتواصل';
-
-        const hasDetector = 'BarcodeDetector' in window;
-        const detector = hasDetector ? new window.BarcodeDetector() : null;
-
-        clearInterval(scanTimer);
-        scanTimer = setInterval(async () => {
-          if (!cameraActive || video.readyState < 2) return;
-          if (detector) {
-            try {
-              const codes = await detector.detect(video);
-              if (codes && codes.length) {
-                const value = (codes[0].rawValue || '').trim();
-                const now = Date.now();
-                if (value && (value !== lastScannedCode || now - lastScannedAt > 1800)) {
-                  lastScannedCode = value;
-                  lastScannedAt = now;
-                  document.getElementById('barcode-input').value = value;
-                  updateItemSummary(value);
-                  recordCurrent(true);
-                  status.textContent = `تم مسح: ${value} — جاهز للباركود التالي`;
-                }
-              }
-            } catch (_) {}
-          }
-        }, 450);
-      } catch (err) {
-        showToast('تعذر فتح الكاميرا — تأكد من صلاحية الكاميرا والاتصال الآمن', true);
-      }
-    }
-
-    function stopCamera() {
-      cameraActive = false;
-      clearInterval(scanTimer);
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = null;
-      }
-      const box = document.getElementById('camera-box');
-      const btn = document.getElementById('cam-toggle-btn');
-      box.style.display = 'none';
-      btn.textContent = 'كاميرا';
-      btn.classList.remove('running');
-    }
-
-    function switchTab(tab) {
-      document.getElementById('tab-run').style.display = tab === 'run' ? 'block' : 'none';
-      document.getElementById('tab-rep').style.display = tab === 'rep' ? 'block' : 'none';
-      document.getElementById('tab-run-btn').classList.toggle('active', tab === 'run');
-      document.getElementById('tab-rep-btn').classList.toggle('active', tab === 'rep');
-      if (tab === 'rep') renderReport();
-    }
-
-    function showToast(msg, isErr) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.toggle('err', Boolean(isErr));
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    renderFridges();
-    applyModeUI();
-    applyGradeUI();
-    renderLogs();
-    renderReport();
-  </script>
 </body>
 </html>

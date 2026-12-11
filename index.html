@@ -1,1122 +1,878 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محطة خيرات النيل - الإدارة الذكية للثلاجات والباركود</title>
-    <!-- مكتبة قراءة الباركود المتقدمة + مكتبة تصدير ملفات إكسيل الحقيقية XLSX -->
-    <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <style>
-        :root {
-            --primary-color: #d97706;
-            --primary-dark: #b45309;
-            --secondary-color: #3f6212;
-            --bg-glass: rgba(15, 23, 42, 0.55);
-            --bg-glass-card: rgba(15, 23, 42, 0.68);
-            --border-glass: rgba(255, 255, 255, 0.22);
-            --text-color: #f8fafc;
-            --text-muted: #cbd5e1;
-            --accent-in: #16a34a;
-            --accent-out: #dc2626;
-            --accent-info: #0284c7;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محطة خيرات النيل - الإدارة الذكية</title>
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+    :root {
+        --primary-color: #d97706;
+        --primary-dark: #b45309;
+        --secondary-color: #3f6212;
+        --bg-glass: rgba(15, 23, 42, 0.34);
+        --bg-glass-card: rgba(15, 23, 42, 0.46);
+        --border-glass: rgba(255, 255, 255, 0.24);
+        --text-color: #f8fafc;
+        --text-muted: #e2e8f0;
+        --accent-in: #16a34a;
+        --accent-out: #dc2626;
+    }
 
-        * {
-            box-sizing: border-box;
-        }
+    * { box-sizing: border-box; }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            color: var(--text-color);
-            /* خلفية محطة تصدير وحاويات ومنشآت لوجستية مع طبقة تدرج مناسبة لوضوح الزجاج الشفاف */
-            background:
-                linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(39, 55, 24, 0.72) 50%, rgba(120, 53, 15, 0.72) 100%),
-                url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            min-height: 100vh;
-        }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: var(--text-color);
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.52) 0%, rgba(39, 55, 24, 0.48) 50%, rgba(120, 53, 15, 0.48) 100%),
+                    url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=80');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
 
-        .overlay {
-            min-height: 100vh;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 1.5rem 1rem 3rem;
-        }
+    .overlay {
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1.5rem 1rem 2rem;
+    }
 
-        header {
-            text-align: center;
-            width: 100%;
-            max-width: 720px;
-            margin-bottom: 1.2rem;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            padding: 1.4rem 1.5rem;
-            border-radius: 22px;
-            border: 1px solid var(--border-glass);
-            background: var(--bg-glass-card);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-        }
+    header {
+        text-align: center;
+        width: 100%;
+        max-width: 720px;
+        margin-bottom: 1.2rem;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 1.4rem 1.5rem;
+        border-radius: 22px;
+        border: 1px solid var(--border-glass);
+        background: var(--bg-glass-card);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
 
-        header h1 {
-            margin: 0;
-            font-size: 2rem;
-            background: linear-gradient(to left, #fbbf24, #fb923c, #4ade80);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    header h1 {
+        margin: 0;
+        font-size: 2rem;
+        background: linear-gradient(to left, #fbbf24, #fb923c, #4ade80);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
 
-        header p {
-            margin: 0.45rem 0 0;
-            color: var(--text-muted);
-            font-size: 1rem;
-        }
+    header p { margin: 0.45rem 0 0; color: var(--text-muted); font-size: 1rem; }
 
-        .tabs {
-            display: flex;
-            gap: 0.6rem;
-            margin-bottom: 1.5rem;
-            background: var(--bg-glass);
-            padding: 0.45rem;
-            border-radius: 50px;
-            border: 1px solid var(--border-glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
+    .header-sig {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.85rem;
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.14);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fde68a;
+        font-size: 0.88rem;
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
 
-        .tab-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            padding: 0.7rem 1.6rem;
-            font-size: 1.05rem;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
+    .header-sig .sig-mark {
+        font-style: italic;
+        font-family: Georgia, 'Times New Roman', serif;
+        color: #fbbf24;
+        font-size: 0.96rem;
+    }
 
-        .tab-btn.active {
-            background: linear-gradient(135deg, #f59e0b, var(--primary-color));
-            color: #fff;
-            box-shadow: 0 4px 16px rgba(217, 119, 6, 0.45);
-        }
+    .tabs {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 1.5rem;
+        background: var(--bg-glass);
+        padding: 0.45rem;
+        border-radius: 50px;
+        border: 1px solid var(--border-glass);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
 
-        .content-section {
-            display: none;
-            width: 100%;
-            max-width: 720px;
-        }
+    .tab-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 0.7rem 1.6rem;
+        font-size: 1.05rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
 
-        .content-section.active {
-            display: block;
-        }
+    .tab-btn.active {
+        background: linear-gradient(135deg, #f59e0b, var(--primary-color));
+        color: #fff;
+        box-shadow: 0 4px 16px rgba(217, 119, 6, 0.4);
+    }
 
-        .glass-card {
-            background: var(--bg-glass-card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-glass);
-            border-radius: 22px;
-            padding: 1.5rem;
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
-            margin-bottom: 1.5rem;
-        }
+    .content-section { display: none; width: 100%; max-width: 720px; }
+    .content-section.active { display: block; }
 
-        .scanner-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.85rem;
-        }
+    .glass-card {
+        background: var(--bg-glass-card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--border-glass);
+        border-radius: 22px;
+        padding: 1.5rem;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+        margin-bottom: 1.5rem;
+    }
 
-        .scanner-badge {
-            font-size: 0.88rem;
-            padding: 0.35rem 0.75rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--border-glass);
-            color: #fde68a;
-        }
+    .scanner-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.85rem;
+    }
 
-        .mini-controls {
-            display: flex;
-            gap: 0.45rem;
-            flex-wrap: wrap;
-        }
+    .scanner-badge {
+        font-size: 0.88rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid var(--border-glass);
+        color: #fde68a;
+    }
 
-        .mini-btn {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fff;
-            border: 1px solid var(--border-glass);
-            border-radius: 10px;
-            padding: 0.45rem 0.75rem;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
+    .mini-controls { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 
-        .mini-btn:hover {
-            background: rgba(255, 255, 255, 0.22);
-        }
+    .mini-btn {
+        background: rgba(15, 23, 42, 0.45);
+        color: #fff;
+        border: 1px solid var(--border-glass);
+        border-radius: 10px;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
 
-        .scanner-container {
-            position: relative;
-            width: 100%;
-            height: 290px;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 2px dashed rgba(251, 191, 36, 0.65);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(2, 6, 23, 0.75);
-            margin-bottom: 1rem;
-        }
+    .mini-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .mini-btn.active { background: rgba(22, 163, 74, 0.85); border-color: #4ade80; }
 
-        #camera-video, #quagga-viewport video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+    .scanner-container {
+        position: relative;
+        width: 100%;
+        height: 290px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px dashed rgba(251, 191, 36, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(2, 6, 23, 0.45);
+        margin-bottom: 1rem;
+    }
 
-        #quagga-viewport {
-            width: 100%;
-            height: 100%;
-            display: none;
-        }
+    #camera-video { width: 100%; height: 100%; object-fit: cover; }
 
-        .scanner-overlay {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 78%;
-            height: 62%;
-            border: 2px solid #fbbf24;
-            border-radius: 12px;
-            box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.35);
-            pointer-events: none;
-        }
+    .scanner-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 78%;
+        height: 62%;
+        border: 2px solid #fbbf24;
+        border-radius: 12px;
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.28);
+        pointer-events: none;
+    }
 
-        .scanner-overlay::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 4%;
-            right: 4%;
-            height: 3px;
-            background: #4ade80;
-            box-shadow: 0 0 10px #4ade80;
-            animation: scan 2s infinite ease-in-out;
-        }
+    .scanner-overlay::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 4%;
+        right: 4%;
+        height: 3px;
+        background: #4ade80;
+        box-shadow: 0 0 10px #4ade80;
+        animation: scan 2s infinite ease-in-out;
+    }
 
-        @keyframes scan {
-            0%, 100% { top: 6%; }
-            50% { top: 92%; }
-        }
+    @keyframes scan {
+        0%, 100% { top: 6%; }
+        50% { top: 92%; }
+    }
 
-        .scan-status {
-            margin-bottom: 1rem;
-            padding: 0.75rem 1rem;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--border-glass);
-            font-size: 0.95rem;
-            color: #f1f5f9;
-        }
+    .scan-status {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.42);
+        border: 1px solid var(--border-glass);
+        font-size: 0.95rem;
+        color: #f8fafc;
+    }
 
-        .mode-selector {
-            display: flex;
-            gap: 0.75rem;
-            margin-bottom: 1.25rem;
-        }
+    .mode-selector { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
 
-        .mode-btn {
-            flex: 1;
-            padding: 0.85rem;
-            border: 1px solid var(--border-glass);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.25s;
-        }
+    .mode-btn {
+        flex: 1;
+        padding: 0.85rem;
+        border: 1px solid var(--border-glass);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.38);
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.25s;
+    }
 
-        .mode-btn.active.in {
-            background: var(--accent-in);
-            color: #fff;
-            border-color: #4ade80;
-        }
+    .mode-btn.active.in { background: rgba(22, 163, 74, 0.85); color: #fff; border-color: #4ade80; }
+    .mode-btn.active.out { background: rgba(220, 38, 38, 0.85); color: #fff; border-color: #f87171; }
 
-        .mode-btn.active.out {
-            background: var(--accent-out);
-            color: #fff;
-            border-color: #f87171;
-        }
+    .form-group { margin-bottom: 1.15rem; }
 
-        .form-group {
-            margin-bottom: 1.15rem;
-        }
+    label { display: block; margin-bottom: 0.45rem; color: var(--text-color); font-weight: bold; font-size: 0.98rem; }
 
-        label {
-            display: block;
-            margin-bottom: 0.45rem;
-            color: var(--text-color);
-            font-weight: bold;
-            font-size: 0.98rem;
-        }
+    select, input {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-glass);
+        background: rgba(15, 23, 42, 0.45);
+        color: #fff;
+        font-size: 0.98rem;
+    }
 
-        select, input {
-            width: 100%;
-            padding: 0.85rem 1rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-glass);
-            background: rgba(15, 23, 42, 0.65);
-            color: #fff;
-            font-size: 0.98rem;
-        }
+    select option { background-color: #0f172a; color: #fff; }
 
-        select option {
-            background-color: #0f172a;
-            color: #fff;
-        }
+    input[readonly] { background: rgba(15, 23, 42, 0.32); color: #fde68a; }
 
-        input[readonly] {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fde68a;
-        }
+    .form-row, .form-row-3 { display: grid; gap: 0.65rem; margin-top: 0.6rem; }
+    .form-row { grid-template-columns: repeat(2, 1fr); }
+    .form-row-3 { grid-template-columns: repeat(3, 1fr); }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.65rem;
-            margin-top: 0.6rem;
-        }
+    .btn {
+        width: 100%;
+        padding: 0.9rem 1.1rem;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.05rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
 
-        .form-row-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.65rem;
-            margin-top: 0.6rem;
-        }
+    .btn-primary {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.92));
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
+    }
 
-        .btn {
-            width: 100%;
-            padding: 0.9rem 1.1rem;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.05rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #f59e0b, var(--primary-color));
-            color: #fff;
-            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
-        }
+    .btn-secondary {
+        background: rgba(15, 23, 42, 0.42);
+        color: #fff;
+        border: 1px solid var(--border-glass);
+        margin-top: 0.5rem;
+        padding: 0.65rem;
+        font-size: 0.95rem;
+    }
 
-        .btn-primary:hover {
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-        }
+    .btn-excel {
+        background: linear-gradient(135deg, rgba(21, 128, 61, 0.9), rgba(63, 98, 18, 0.9));
+        color: #fff;
+        display: inline-block;
+        text-decoration: none;
+        padding: 0.9rem 1.5rem;
+        border-radius: 12px;
+        font-weight: bold;
+        margin-top: 1rem;
+        border: none;
+        cursor: pointer;
+    }
 
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fff;
-            border: 1px solid var(--border-glass);
-            margin-top: 0.5rem;
-            padding: 0.65rem;
-            font-size: 0.95rem;
-        }
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
 
-        .btn-excel {
-            background: linear-gradient(135deg, #15803d, var(--secondary-color));
-            color: #fff;
-            display: inline-block;
-            text-decoration: none;
-            padding: 0.9rem 1.5rem;
-            border-radius: 12px;
-            font-weight: bold;
-            margin-top: 1rem;
-            border: none;
-            cursor: pointer;
-        }
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 12px;
+        border: 1px solid var(--border-glass);
+        margin-top: 0.6rem;
+    }
 
-        .actions-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.7rem;
-            margin-top: 1rem;
-        }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; background: rgba(15, 23, 42, 0.34); }
 
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 12px;
-            border: 1px solid var(--border-glass);
-            margin-top: 0.6rem;
-        }
+    th, td { padding: 0.8rem 0.9rem; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.92rem; }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 520px;
-            background: rgba(15, 23, 42, 0.45);
-        }
+    th { background: rgba(15, 23, 42, 0.52); color: #fde68a; }
 
-        th, td {
-            padding: 0.8rem 0.9rem;
-            text-align: right;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 0.92rem;
-        }
+    .status-badge { padding: 0.25rem 0.65rem; border-radius: 8px; font-size: 0.82rem; font-weight: bold; }
+    .status-in { background: rgba(22, 163, 74, 0.88); color: #fff; }
+    .status-out { background: rgba(220, 38, 38, 0.88); color: #fff; }
 
-        th {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fde68a;
-        }
+    .dev-signature {
+        margin-top: auto;
+        padding: 0.65rem 1.3rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid rgba(251, 191, 36, 0.35);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        font-size: 0.9rem;
+        color: #fde68a;
+        letter-spacing: 0.3px;
+    }
 
-        .status-badge {
-            padding: 0.25rem 0.65rem;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: bold;
-        }
+    .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.65);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 1rem;
+    }
 
-        .status-in { background: var(--accent-in); color: #fff; }
-        .status-out { background: var(--accent-out); color: #fff; }
+    .modal-content {
+        background: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 1.5rem;
+        border-radius: 18px;
+        border: 1px solid var(--border-glass);
+        width: 100%;
+        max-width: 420px;
+    }
 
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.82);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 1rem;
-        }
-
-        .modal-content {
-            background: var(--bg-glass-card);
-            backdrop-filter: blur(18px);
-            padding: 1.5rem;
-            border-radius: 18px;
-            border: 1px solid var(--border-glass);
-            width: 100%;
-            max-width: 420px;
-        }
-
-        @media (max-width: 560px) {
-            .form-row, .form-row-3 {
-                grid-template-columns: 1fr;
-            }
-            header h1 {
-                font-size: 1.6rem;
-            }
-        }
-    </style>
+    @media (max-width: 560px) {
+        .form-row, .form-row-3 { grid-template-columns: 1fr; }
+        header h1 { font-size: 1.6rem; }
+    }
+</style>
 </head>
 <body>
-    <div class="overlay">
-        <header>
-            <h1>محطة خيرات النيل</h1>
-            <p>دخول وخروج الثلاجات — قراءة باركود تلقائية وتصدير شيت إكسيل للمحاسب</p>
-        </header>
-
-        <div class="tabs">
-            <button class="tab-btn active" id="tab-btn-operation" onclick="switchTab('operation')">التشغيل</button>
-            <button class="tab-btn" id="tab-btn-inventory" onclick="switchTab('inventory')">الجرد والتقارير</button>
+<div class="overlay">
+    <header>
+        <h1>محطة خيرات النيل</h1>
+        <p>دخول وخروج الثلاجات — قراءة باركود وتصدير شيت إكسيل</p>
+        <div class="header-sig">
+            <span>تصميم وتطوير</span>
+            <span class="sig-mark">~ محمد سالم ~</span>
         </div>
+    </header>
 
-        <!-- القسم الأول: التشغيل وقراءة الباركود -->
-        <div id="operation" class="content-section active">
-            <div class="glass-card">
-                <div class="scanner-toolbar">
-                    <span class="scanner-badge" id="scanner-engine-label">محرك القراءة: جاري التجهيز...</span>
-                    <div class="mini-controls">
-                        <button type="button" class="mini-btn" onclick="adjustZoom(-0.5)">تصغير -</button>
-                        <button type="button" class="mini-btn" onclick="adjustZoom(0.5)">تكبير +</button>
-                        <button type="button" class="mini-btn" onclick="toggleFlash()" id="flash-btn">فلاش</button>
-                        <button type="button" class="mini-btn" onclick="document.getElementById('barcode-image-input').click()">رفع صورة باركود</button>
-                        <input type="file" id="barcode-image-input" accept="image/*" style="display:none" onchange="scanUploadedImage(event)">
-                    </div>
-                </div>
+    <div class="tabs">
+        <button class="tab-btn active" id="tab-btn-operation" onclick="switchTab('operation')">التشغيل</button>
+        <button class="tab-btn" id="tab-btn-inventory" onclick="switchTab('inventory')">الجرد والتقارير</button>
+    </div>
 
-                <div class="scanner-container" id="scanner-container">
-                    <video id="camera-video" playsinline muted></video>
-                    <div id="quagga-viewport"></div>
-                    <div class="scanner-overlay"></div>
+    <!-- القسم الأول: التشغيل وقراءة الباركود -->
+    <div id="operation" class="content-section active">
+        <div class="glass-card">
+            <div class="scanner-toolbar">
+                <span class="scanner-badge" id="scanner-engine-label">محرك القراءة: نشط</span>
+                <div class="mini-controls">
+                    <button type="button" class="mini-btn" onclick="adjustZoom(-0.5)">تصغير -</button>
+                    <button type="button" class="mini-btn" onclick="adjustZoom(0.5)">تكبير +</button>
+                    <button type="button" class="mini-btn" onclick="toggleFlash()" id="flash-btn">فلاش: إطفاء</button>
+                    <button type="button" class="mini-btn active" id="toggle-auto-reg" onclick="toggleAutoRegister()">التسجيل التلقائي: مفعل</button>
+                    <button type="button" class="mini-btn" onclick="document.getElementById('barcode-image-input').click()">رفع صورة</button>
+                    <input type="file" id="barcode-image-input" accept="image/*" style="display:none" onchange="scanUploadedImage(event)">
                 </div>
+            </div>
 
-                <div class="scan-status" id="scan-status">
-                    وجّه الكاميرا على الباركود — بمجرد قراءته سيتم استخراج البيانات وتسجيل الحركة تلقائياً، أو يمكنك تعديل/تأكيد البيانات يدوياً إذا كان الباركود ضعيفاً.
-                </div>
+            <div class="scanner-container">
+                <video id="camera-video" playsinline></video>
+                <div class="scanner-overlay"></div>
+            </div>
+
+            <div class="scan-status" id="scan-status">
+                الكاميرا جاهزة. وجّهها على الباركود وسيتم تسجيل الحركة تلقائياً (أو اضغط زر التأكيد للتحكم اليدوي).
+            </div>
+
+            <form id="operation-form" onsubmit="event.preventDefault(); recordMovement(null, null, null, null, true);">
+                <!-- زر التأكيد في أعلى النموذج مباشرة -->
+                <button type="submit" class="btn btn-primary" style="margin-bottom: 1.2rem;">تسجيل / تأكيد العملية الآن</button>
 
                 <div class="mode-selector">
                     <button type="button" class="mode-btn active in" id="mode-in" onclick="setMode('IN')">دخول ثلاجة</button>
                     <button type="button" class="mode-btn out" id="mode-out" onclick="setMode('OUT')">خروج ثلاجة</button>
                 </div>
 
-                <form id="operation-form" onsubmit="event.preventDefault(); recordMovement(null, null, null, null, true);">
-                    <div class="form-group">
-                        <label for="fridge-select">1. مكان الثلاجة</label>
-                        <select id="fridge-select" required></select>
-                        <button type="button" class="btn btn-secondary" onclick="showAddFridgeModal()">+ إضافة ثلاجة أو عنبر جديد</button>
-                    </div>
+                <div class="form-group">
+                    <label for="fridge-select">1. مكان الثلاجة</label>
+                    <select id="fridge-select" required></select>
+                    <button type="button" class="btn btn-secondary" onclick="showAddFridgeModal()">+ إضافة ثلاجة أو عنبر جديد</button>
+                </div>
 
-                    <div class="form-group">
-                        <label>2. بيانات الباركود المستخرجة (أو إدخال/تعديل يدوي عند الحاجة)</label>
-                        <input type="text" id="auto-product" placeholder="الصنف (مثال: برتقال أبو سرة أو كود الباركود)">
-                        <div class="form-row-3">
-                            <input type="text" id="auto-size" placeholder="الحجم (مثال: 13)">
-                            <input type="text" id="auto-grade" placeholder="الدرجة (أولى / ثانية)">
-                            <input type="number" id="quantity" value="1" min="1" required placeholder="الكمية (بليتة)">
-                        </div>
-                        <div class="form-row">
-                            <input type="text" id="raw-barcode-value" placeholder="نص الباركود الخام" readonly>
-                            <button type="button" class="mini-btn" style="padding:0.75rem" onclick="toggleManualEdit()">تفعيل التعديل اليدوي</button>
-                        </div>
+                <div class="form-group">
+                    <label>2. بيانات الباركود المستخرجة (تأكيد أو تعديل)</label>
+                    <input type="text" id="auto-product" placeholder="الصنف">
+                    <div class="form-row-3">
+                        <input type="text" id="auto-size" placeholder="الحجم">
+                        <input type="text" id="auto-grade" placeholder="الدرجة">
+                        <input type="number" id="quantity" value="1" min="1" required placeholder="الكمية">
                     </div>
-
-                    <button type="submit" class="btn btn-primary">تسجيل / تأكيد العملية الآن</button>
-                </form>
-            </div>
+                    <div class="form-row">
+                        <input type="text" id="raw-barcode-value" placeholder="نص الباركود الخام" readonly>
+                        <button type="button" class="mini-btn" style="padding:0.75rem" onclick="toggleManualEdit()">تفعيل التعديل اليدوي</button>
+                    </div>
+                </div>
+            </form>
         </div>
+    </div>
 
-        <!-- القسم الثاني: الجرد والتقارير وتصدير الإكسيل -->
-        <div id="inventory" class="content-section">
-            <div class="glass-card">
-                <h2>ملخص الرصيد الحالي</h2>
-                <p id="daily-summary">جارٍ التحميل...</p>
+    <!-- القسم الثاني: الجرد والتقارير -->
+    <div id="inventory" class="content-section">
+        <div class="glass-card">
+            <h2>ملخص الرصيد الحالي</h2>
+            <p id="daily-summary">جارٍ التحميل...</p>
 
-                <h2>الجرد الفعلي حسب الثلاجة والصنف والحجم والفرز</h2>
-                <div class="table-wrap">
-                    <table id="inventory-table">
-                        <thead>
-                            <tr>
-                                <th>الثلاجة</th>
-                                <th>الصنف</th>
-                                <th>الحجم</th>
-                                <th>الدرجة</th>
-                                <th>الرصيد الفعلي (بليتة)</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
+            <h2>الجرد الفعلي حسب الثلاجة والصنف والحجم والفرز</h2>
+            <div class="table-wrap">
+                <table id="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>الثلاجة</th>
+                            <th>الصنف</th>
+                            <th>الحجم</th>
+                            <th>الدرجة</th>
+                            <th>الرصيد الفعلي (بليتة)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
 
-                <h2 style="margin-top:1.5rem;">سجل الحركات (دخول / خروج)</h2>
-                <div class="table-wrap">
-                    <table id="logs-table">
-                        <thead>
-                            <tr>
-                                <th>التاريخ والوقت</th>
-                                <th>الحركة</th>
-                                <th>الثلاجة</th>
-                                <th>البيان (صنف - حجم - درجة)</th>
-                                <th>الكمية</th>
-                                <th>الباركود</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
+            <h2 style="margin-top:1.5rem;">سجل الحركات</h2>
+            <div class="table-wrap">
+                <table id="logs-table">
+                    <thead>
+                        <tr>
+                            <th>الوقت</th>
+                            <th>الحركة</th>
+                            <th>الثلاجة</th>
+                            <th>البيان</th>
+                            <th>الكمية</th>
+                            <th>الباركود</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
 
-                <div class="actions-bar">
-                    <button type="button" class="btn-excel" onclick="exportExcelXLSX()">تحميل شيت إكسيل (.xlsx) للمحاسب</button>
-                    <button type="button" class="mini-btn" style="padding:0.9rem 1.2rem; font-weight:bold;" onclick="clearAllData()">مسح السجلات والبدء من جديد</button>
-                </div>
+            <div class="actions-bar">
+                <button type="button" class="btn-excel" onclick="exportExcelXLSX()">تحميل شيت إكسيل (.xlsx) للمحاسب</button>
             </div>
         </div>
     </div>
 
-    <!-- نافذة إضافة ثلاجة -->
-    <div class="modal" id="fridge-modal">
-        <div class="modal-content">
-            <h3 style="margin-top:0">إضافة ثلاجة جديدة</h3>
-            <div class="form-group">
-                <input type="text" id="new-fridge-name" placeholder="مثال: ثلاجة 3 - عنبر ج">
-            </div>
-            <button type="button" class="btn btn-primary" onclick="addFridge()">إضافة</button>
-            <button type="button" class="btn" style="background:#dc2626; color:#fff; margin-top:0.5rem;" onclick="hideAddFridgeModal()">إلغاء</button>
+    <footer class="dev-signature">✍🏻 إمضاء المطور: محمد سالم</footer>
+</div>
+
+<div class="modal" id="fridge-modal">
+    <div class="modal-content">
+        <h3>إضافة ثلاجة جديدة</h3>
+        <div class="form-group">
+            <input type="text" id="new-fridge-name" placeholder="مثال: ثلاجة 3 - عنبر ج">
         </div>
+        <button type="button" class="btn btn-primary" onclick="addFridge()">إضافة</button>
+        <button type="button" class="btn" style="background:#dc2626; color:#fff; margin-top:0.5rem;" onclick="hideAddFridgeModal()">إلغاء</button>
     </div>
+</div>
 
-    <script>
-        const STORAGE_KEY = 'khairat_el_nil_smart_inventory_v2';
+<script>
+    const DEVELOPER_NAME = 'محمد سالم';
+    const STORAGE_KEY = 'khairat_el_nil_smart_inv_v7';
 
-        let state = {
-            activeMode: 'IN',
-            fridges: ['ثلاجة 1 - عنبر أ', 'ثلاجة 2 - عنبر ب'],
-            inventory: {}, // "الثلاجة|الصنف|الحجم|الدرجة": عدد البليتات
-            logs: []
-        };
+    let state = {
+        activeMode: 'IN',
+        fridges: ['ثلاجة 1 - عنبر أ', 'ثلاجة 2 - عنبر ب'],
+        inventory: {},
+        logs: [],
+        autoRegister: true
+    };
 
-        let activeStream = null;
-        let currentVideoTrack = null;
-        let currentZoom = 1;
-        let torchEnabled = false;
-        let zxingReader = null;
-        let quaggaActive = false;
-        let scanLoopId = null;
-        let lastScannedCode = '';
-        let lastScannedAt = 0;
+    let activeStream = null;
+    let currentVideoTrack = null;
+    let currentZoom = 1;
+    let torchEnabled = false;
+    let zxingReader = null;
+    let scanLoopId = null;
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
 
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            setMode(state.activeMode || 'IN', false);
-            populateFridges();
-            setFieldsReadonly(true);
-            updateInventoryUI();
-            updateLogsUI();
+    window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        setMode(state.activeMode, false);
+        document.getElementById('toggle-auto-reg').classList.toggle('active', state.autoRegister);
+        document.getElementById('toggle-auto-reg').textContent = state.autoRegister ? 'التسجيل التلقائي: مفعل' : 'التسجيل اليدوي: مفعل';
+        populateFridges();
+        setFieldsReadonly(true);
+        updateInventoryUI();
+        updateLogsUI();
+        startCameraScanner();
+    });
+
+    window.addEventListener('beforeunload', () => stopCameraScanner());
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        try {
+            const parsed = JSON.parse(raw);
+            state = {
+                activeMode: parsed.activeMode || 'IN',
+                fridges: Array.isArray(parsed.fridges) && parsed.fridges.length ? parsed.fridges : ['ثلاجة 1 - عنبر أ', 'ثلاجة 2 - عنبر ب'],
+                inventory: parsed.inventory || {},
+                logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+                autoRegister: parsed.autoRegister !== undefined ? parsed.autoRegister : true
+            };
+        } catch (_) {}
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+
+        if (tabId === 'operation') {
+            document.getElementById('tab-btn-operation').classList.add('active');
+            document.getElementById('operation').classList.add('active');
             startCameraScanner();
-        });
-
-        window.addEventListener('beforeunload', () => {
+        } else {
+            document.getElementById('tab-btn-inventory').classList.add('active');
+            document.getElementById('inventory').classList.add('active');
             stopCameraScanner();
+            updateInventoryUI();
+            updateLogsUI();
+        }
+    }
+
+    function setMode(mode, shouldSave = true) {
+        state.activeMode = mode === 'OUT' ? 'OUT' : 'IN';
+        document.getElementById('mode-in').classList.toggle('active', state.activeMode === 'IN');
+        document.getElementById('mode-out').classList.toggle('active', state.activeMode === 'OUT');
+        if (shouldSave) saveState();
+    }
+
+    function toggleAutoRegister() {
+        state.autoRegister = !state.autoRegister;
+        document.getElementById('toggle-auto-reg').classList.toggle('active', state.autoRegister);
+        document.getElementById('toggle-auto-reg').textContent = state.autoRegister ? 'التسجيل التلقائي: مفعل' : 'التسجيل اليدوي: مفعل';
+        saveState();
+        updateStatus(state.autoRegister ? 'تم تفعيل الحفظ التلقائي عند مسح الباركود.' : 'لن يتم الحفظ تلقائياً، يمكنك الضغط على زر التأكيد العلوي.');
+    }
+
+    function setFieldsReadonly(readonly) {
+        document.getElementById('auto-product').readOnly = readonly;
+        document.getElementById('auto-size').readOnly = readonly;
+        document.getElementById('auto-grade').readOnly = readonly;
+    }
+
+    function toggleManualEdit() {
+        const isRO = document.getElementById('auto-product').readOnly;
+        setFieldsReadonly(!isRO);
+        updateStatus(!isRO ? 'تم فتح الحقول للتعديل اليدوي.' : 'تم قفل الحقول للتحكم التلقائي.');
+    }
+
+    function populateFridges() {
+        const select = document.getElementById('fridge-select');
+        select.innerHTML = '';
+        state.fridges.forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = f;
+            opt.textContent = f;
+            select.appendChild(opt);
+        });
+    }
+
+    function showAddFridgeModal() {
+        document.getElementById('fridge-modal').style.display = 'flex';
+        document.getElementById('new-fridge-name').focus();
+    }
+
+    function hideAddFridgeModal() { document.getElementById('fridge-modal').style.display = 'none'; }
+
+    function addFridge() {
+        const input = document.getElementById('new-fridge-name');
+        const name = input.value.trim();
+        if (!name) return;
+        if (!state.fridges.includes(name)) {
+            state.fridges.push(name);
+            saveState();
+            populateFridges();
+            document.getElementById('fridge-select').value = name;
+        }
+        input.value = '';
+        hideAddFridgeModal();
+    }
+
+    function updateStatus(msg) { document.getElementById('scan-status').textContent = msg; }
+
+    async function startCameraScanner() {
+        if (activeStream) return;
+        const video = document.getElementById('camera-video');
+
+        try {
+            const constraints = {
+                video: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
+                audio: false
+            };
+
+            activeStream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = activeStream;
+            await video.play();
+
+            const tracks = activeStream.getVideoTracks();
+            currentVideoTrack = tracks[0] || null;
+            torchEnabled = false;
+            document.getElementById('flash-btn').textContent = 'فلاش: إطفاء';
+
+            if ('BarcodeDetector' in window) {
+                const detector = new BarcodeDetector({
+                    formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code', 'data_matrix']
+                });
+                runScannerLoop(video, detector);
+            } else if (window.ZXing) {
+                runZXingLoop(video);
+            }
+        } catch (err) {
+            console.warn('تعذر فتح الكاميرا:', err);
+        }
+    }
+
+    async function runScannerLoop(video, detector) {
+        const zxingFallback = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
+
+        const step = async () => {
+            if (!activeStream) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                try {
+                    const codes = await detector.detect(video);
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                        handleDetectedBarcode(codes[0].rawValue.trim());
+                    } else if (zxingFallback) {
+                        try {
+                            const res = await zxingFallback.decodeFromVideoElement(video);
+                            if (res && res.text) handleDetectedBarcode(res.text.trim());
+                        } catch (_) {}
+                    }
+                } catch (_) {}
+            }
+            scanLoopId = requestAnimationFrame(step);
+        };
+        scanLoopId = requestAnimationFrame(step);
+    }
+
+    async function runZXingLoop(video) {
+        if (!zxingReader && window.ZXing) zxingReader = new ZXing.BrowserMultiFormatReader();
+        const step = async () => {
+            if (!activeStream || !zxingReader) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                try {
+                    const res = await zxingReader.decodeFromVideoElement(video);
+                    if (res && res.text) handleDetectedBarcode(res.text.trim());
+                } catch (_) {}
+            }
+            scanLoopId = requestAnimationFrame(step);
+        };
+        scanLoopId = requestAnimationFrame(step);
+    }
+
+    function stopCameraScanner() {
+        if (scanLoopId) cancelAnimationFrame(scanLoopId);
+        if (activeStream) {
+            activeStream.getTracks().forEach(t => t.stop());
+            activeStream = null;
+        }
+    }
+
+    async function adjustZoom(delta) {
+        if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
+        const caps = currentVideoTrack.getCapabilities();
+        if (!caps.zoom) return;
+        currentZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, currentZoom + delta));
+        try { await currentVideoTrack.applyConstraints({ advanced: [{ zoom: currentZoom }] }); } catch (_) {}
+    }
+
+    async function toggleFlash() {
+        if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
+        const caps = currentVideoTrack.getCapabilities();
+        if (!caps.torch) {
+            updateStatus('الفلاش غير متاح على هذه الكاميرا.');
+            return;
+        }
+        torchEnabled = !torchEnabled;
+        try {
+            await currentVideoTrack.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+            document.getElementById('flash-btn').textContent = `فلاش: ${torchEnabled ? 'تشغيل' : 'إطفاء'}`;
+        } catch (_) {}
+    }
+
+    async function scanUploadedImage(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = async () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width; canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.filter = 'contrast(160%) grayscale(100%)';
+            ctx.drawImage(img, 0, 0);
+
+            let code = '';
+            if ('BarcodeDetector' in window) {
+                try {
+                    const d = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'qr_code'] });
+                    const res = await d.detect(canvas);
+                    if (res && res[0]) code = res[0].rawValue;
+                } catch (_) {}
+            }
+            if (code) handleDetectedBarcode(code.trim(), true);
+            else updateStatus('تعذر فك الصورة، أدخل البيانات يدوياً.');
+        };
+        img.src = URL.createObjectURL(file);
+    }
+
+    function parsePayload(raw) {
+        const sep = raw.includes('|') ? '|' : (raw.includes(';') ? ';' : (raw.includes(',') ? ',' : null));
+        let mode = state.activeMode;
+        let product = raw, size = 'قياسي', grade = 'غير محدد';
+        let qty = parseInt(document.getElementById('quantity').value, 10) || 1;
+
+        if (sep) {
+            const p = raw.split(sep).map(s => s.trim()).filter(Boolean);
+            if (p[0] && ['IN', 'OUT', 'دخول', 'خروج'].includes(p[0].toUpperCase())) {
+                mode = ['OUT', 'خروج'].includes(p[0]) ? 'OUT' : 'IN';
+                p.shift();
+            }
+            product = p[0] || raw;
+            size = p[1] || 'قياسي';
+            grade = p[2] || 'غير محدد';
+            if (p[3] && !Number.isNaN(Number(p[3])) && Number(p[3]) > 0) qty = parseInt(p[3], 10);
+        }
+        return { mode, product, size, grade, qty, rawText: raw };
+    }
+
+    function handleDetectedBarcode(raw, bypassCooldown) {
+        if (!raw) return;
+        const now = Date.now();
+        if (!bypassCooldown && raw === lastScannedCode && (now - lastScannedAt) < 2500) return;
+        lastScannedCode = raw; lastScannedAt = now;
+
+        const p = parsePayload(raw);
+        setMode(p.mode, true);
+        document.getElementById('raw-barcode-value').value = p.rawText;
+        document.getElementById('auto-product').value = p.product;
+        document.getElementById('auto-size').value = p.size;
+        document.getElementById('auto-grade').value = p.grade;
+        document.getElementById('quantity').value = p.qty;
+
+        if (state.autoRegister) {
+            recordMovement(p.product, p.size, p.grade, p.qty, false);
+        } else {
+            updateStatus('تم تفكيك الباركود. اضغط على "تسجيل/تأكيد العملية الآن" في الأعلى.');
+        }
+    }
+
+    function recordMovement(prod, size, grade, qty, isManual) {
+        const fridge = document.getElementById('fridge-select').value;
+        const product = (prod ?? document.getElementById('auto-product').value).trim();
+        if (!product) { updateStatus('أدخل الصنف أو امسح الباركود.'); return; }
+        const s = (size ?? document.getElementById('auto-size').value).trim() || 'قياسي';
+        const g = (grade ?? document.getElementById('auto-grade').value).trim() || 'غير محدد';
+        const q = parseInt(qty ?? document.getElementById('quantity').value, 10) || 1;
+        const barcode = document.getElementById('raw-barcode-value').value.trim() || product;
+
+        const key = `${fridge}|${product}|${s}|${g}`;
+        state.inventory[key] = (state.inventory[key] || 0) + (state.activeMode === 'IN' ? q : -q);
+
+        const now = new Date();
+        state.logs.unshift({
+            date: now.toLocaleDateString('ar-EG'),
+            time: now.toLocaleTimeString('ar-EG'),
+            type: state.activeMode,
+            fridge, product, size: s, grade: g, qty: q, barcode
         });
 
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
+        if (state.logs.length > 500) state.logs.pop();
+        saveState();
+        updateInventoryUI();
+        updateLogsUI();
+        updateStatus(`تم تسجيل (${state.activeMode === 'IN' ? 'دخول' : 'خروج'}): ${product} (${q}) في ${fridge}.`);
+    }
 
-        function loadState() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
-            try {
-                const parsed = JSON.parse(raw);
-                state = {
-                    activeMode: parsed.activeMode || 'IN',
-                    fridges: Array.isArray(parsed.fridges) && parsed.fridges.length ? parsed.fridges : ['ثلاجة 1 - عنبر أ', 'ثلاجة 2 - عنبر ب'],
-                    inventory: parsed.inventory || {},
-                    logs: Array.isArray(parsed.logs) ? parsed.logs : []
-                };
-            } catch (e) {
-                console.error('خطأ في قراءة البيانات المحفوظة:', e);
-            }
-        }
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
-
-            if (tabId === 'operation') {
-                document.getElementById('tab-btn-operation').classList.add('active');
-                document.getElementById('operation').classList.add('active');
-                startCameraScanner();
-            } else {
-                document.getElementById('tab-btn-inventory').classList.add('active');
-                document.getElementById('inventory').classList.add('active');
-                stopCameraScanner();
-                updateInventoryUI();
-                updateLogsUI();
-            }
-        }
-
-        function setMode(mode, shouldSave = true) {
-            state.activeMode = mode === 'OUT' ? 'OUT' : 'IN';
-            const inBtn = document.getElementById('mode-in');
-            const outBtn = document.getElementById('mode-out');
-            inBtn.classList.toggle('active', state.activeMode === 'IN');
-            outBtn.classList.toggle('active', state.activeMode === 'OUT');
-            if (shouldSave) saveState();
-        }
-
-        function setFieldsReadonly(readonly) {
-            document.getElementById('auto-product').readOnly = readonly;
-            document.getElementById('auto-size').readOnly = readonly;
-            document.getElementById('auto-grade').readOnly = readonly;
-        }
-
-        function toggleManualEdit() {
-            const isReadOnly = document.getElementById('auto-product').readOnly;
-            setFieldsReadonly(!isReadOnly);
-            updateStatus(
-                !isReadOnly
-                    ? 'تم تفعيل التعديل اليدوي للصنف والحجم والدرجة والكمية في حال كان الباركود غير واضح.'
-                    : 'تمت إعادة الحقول للوضع التلقائي المرتبط بقراءة الباركود.'
-            );
-        }
-
-        function populateFridges() {
-            const select = document.getElementById('fridge-select');
-            select.innerHTML = '';
-            state.fridges.forEach(fridge => {
-                const option = document.createElement('option');
-                option.value = fridge;
-                option.textContent = fridge;
-                select.appendChild(option);
+    function updateInventoryUI() {
+        const tbody = document.querySelector('#inventory-table tbody');
+        tbody.innerHTML = '';
+        let total = 0;
+        const entries = Object.entries(state.inventory).filter(([, c]) => c > 0);
+        
+        if (!entries.length) {
+            tbody.innerHTML = '<tr><td colspan="5">لا يوجد رصيد حالي في الثلاجات.</td></tr>';
+        } else {
+            entries.forEach(([k, c]) => {
+                total += c;
+                const [f, p, s, g] = k.split('|');
+                tbody.insertRow().innerHTML = `<td>${f}</td><td>${p}</td><td>${s}</td><td>${g}</td><td>${c}</td>`;
             });
         }
+        document.getElementById('daily-summary').textContent = `إجمالي الرصيد الفعلي: ${total} بليتة | الحركات: ${state.logs.length}`;
+    }
 
-        function showAddFridgeModal() {
-            document.getElementById('fridge-modal').style.display = 'flex';
-            document.getElementById('new-fridge-name').focus();
+    function updateLogsUI() {
+        const tbody = document.querySelector('#logs-table tbody');
+        tbody.innerHTML = '';
+        if (!state.logs.length) {
+            tbody.innerHTML = '<tr><td colspan="6">لا توجد حركات مسجلة.</td></tr>';
+            return;
         }
+        state.logs.slice(0, 100).forEach(log => {
+            const row = tbody.insertRow();
+            const badge = `<span class="status-badge ${log.type === 'IN' ? 'status-in' : 'status-out'}">${log.type === 'IN' ? 'دخول' : 'خروج'}</span>`;
+            row.innerHTML = `<td>${log.date} ${log.time}</td><td>${badge}</td><td>${log.fridge}</td><td>${log.product} - ${log.size} (${log.grade})</td><td>${log.qty}</td><td>${log.barcode}</td>`;
+        });
+    }
 
-        function hideAddFridgeModal() {
-            document.getElementById('fridge-modal').style.display = 'none';
-        }
+    function exportExcelXLSX() {
+        if (!window.XLSX) return;
+        const invRows = Object.entries(state.inventory).filter(([, c]) => c > 0).map(([k, c]) => {
+            const [f, p, s, g] = k.split('|');
+            return { 'الثلاجة': f, 'الصنف': p, 'الحجم': s, 'الدرجة': g, 'الرصيد الفعلي (بليتة)': c, 'المطور': DEVELOPER_NAME };
+        });
+        const logRows = state.logs.map(log => ({
+            'التاريخ': log.date, 'الوقت': log.time, 'الحركة': log.type === 'IN' ? 'دخول' : 'خروج',
+            'الثلاجة': log.fridge, 'الصنف': log.product, 'الحجم': log.size, 'الدرجة': log.grade,
+            'الكمية': log.qty, 'الباركود': log.barcode, 'المطور': DEVELOPER_NAME
+        }));
 
-        function addFridge() {
-            const input = document.getElementById('new-fridge-name');
-            const name = input.value.trim();
-            if (!name) return;
-            if (!state.fridges.includes(name)) {
-                state.fridges.push(name);
-                saveState();
-                populateFridges();
-                document.getElementById('fridge-select').value = name;
-            }
-            input.value = '';
-            hideAddFridgeModal();
-        }
-
-        function updateStatus(msg) {
-            document.getElementById('scan-status').textContent = msg;
-        }
-
-        // --- تشغيل الكاميرا وقراءة الباركود بأكثر من محرك لزيادة الدقة ---
-        async function startCameraScanner() {
-            if (activeStream || quaggaActive) return;
-
-            const video = document.getElementById('camera-video');
-            const quaggaViewport = document.getElementById('quagga-viewport');
-            quaggaViewport.style.display = 'none';
-            video.style.display = 'block';
-
-            try {
-                const constraints = {
-                    video: {
-                        facingMode: { ideal: 'environment' },
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 },
-                        focusMode: { ideal: 'continuous' }
-                    },
-                    audio: false
-                };
-
-                activeStream = await navigator.mediaDevices.getUserMedia(constraints);
-                video.srcObject = activeStream;
-                await video.play();
-
-                const tracks = activeStream.getVideoTracks();
-                currentVideoTrack = tracks[0] || null;
-
-                if ('BarcodeDetector' in window) {
-                    document.getElementById('scanner-engine-label').textContent = 'محرك القراءة: BarcodeDetector + ZXing';
-                    const detector = new BarcodeDetector({
-                        formats: ['code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'codabar', 'itf', 'qr_code', 'data_matrix']
-                    });
-                    runBarcodeDetectorLoop(video, detector);
-                } else if (window.ZXing) {
-                    document.getElementById('scanner-engine-label').textContent = 'محرك القراءة: ZXing المتقدم';
-                    runZXingLoop(video);
-                } else {
-                    startQuaggaFallback();
-                }
-            } catch (err) {
-                console.warn('تعذر فتح الكاميرا المباشرة، جاري تجربة Quagga:', err);
-                startQuaggaFallback();
-            }
-        }
-
-        async function runBarcodeDetectorLoop(video, detector) {
-            const zxingFallback = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
-
-            const step = async () => {
-                if (!activeStream) return;
-                if (video.readyState === video.HAVE_ENOUGH_DATA) {
-                    try {
-                        const codes = await detector.detect(video);
-                        if (codes && codes.length > 0 && codes[0].rawValue) {
-                            handleDetectedBarcode(codes[0].rawValue.trim());
-                        } else if (zxingFallback) {
-                            // محاولة إضافية عبر ZXing على إطار الكاميرا لتحسين قراءة الأكواد الضعيفة
-                            try {
-                                const result = await zxingFallback.decodeFromVideoElement(video);
-                                if (result && result.text) {
-                                    handleDetectedBarcode(result.text.trim());
-                                }
-                            } catch (_) {}
-                        }
-                    } catch (_) {}
-                }
-                scanLoopId = requestAnimationFrame(step);
-            };
-
-            scanLoopId = requestAnimationFrame(step);
-        }
-
-        async function runZXingLoop(video) {
-            if (!zxingReader && window.ZXing) {
-                zxingReader = new ZXing.BrowserMultiFormatReader();
-            }
-            const step = async () => {
-                if (!activeStream || !zxingReader) return;
-                if (video.readyState === video.HAVE_ENOUGH_DATA) {
-                    try {
-                        const res = await zxingReader.decodeFromVideoElement(video);
-                        if (res && res.text) {
-                            handleDetectedBarcode(res.text.trim());
-                        }
-                    } catch (_) {}
-                }
-                scanLoopId = requestAnimationFrame(step);
-            };
-            scanLoopId = requestAnimationFrame(step);
-        }
-
-        function startQuaggaFallback() {
-            if (!window.Quagga) {
-                document.getElementById('scanner-engine-label').textContent = 'الكاميرا غير متاحة — استخدم رفع الصورة أو الإدخال اليدوي';
-                return;
-            }
-            const video = document.getElementById('camera-video');
-            const quaggaViewport = document.getElementById('quagga-viewport');
-            video.style.display = 'none';
-            quaggaViewport.style.display = 'block';
-            document.getElementById('scanner-engine-label').textContent = 'محرك القراءة: QuaggaJS';
-
-            Quagga.init({
-                inputStream: {
-                    name: 'Live',
-                    type: 'LiveStream',
-                    target: quaggaViewport,
-                    constraints: {
-                        facingMode: 'environment',
-                        width: { min: 640, ideal: 1280 },
-                        height: { min: 480, ideal: 720 }
-                    }
-                },
-                locator: { patchSize: 'medium', halfSample: true },
-                decoder: {
-                    readers: ['code_128_reader', 'ean_reader', 'ean_8_reader', 'code_39_reader', 'upc_reader', 'i2of5_reader']
-                },
-                locate: true
-            }, (err) => {
-                if (err) {
-                    updateStatus('تعذر تشغيل الكاميرا تلقائياً. يمكنك رفع صورة باركود أو تفعيل التعديل اليدوي.');
-                    return;
-                }
-                quaggaActive = true;
-                Quagga.start();
-            });
-
-            Quagga.onDetected((data) => {
-                const code = data && data.codeResult && data.codeResult.code;
-                if (code) handleDetectedBarcode(String(code).trim());
-            });
-        }
-
-        function stopCameraScanner() {
-            if (scanLoopId) {
-                cancelAnimationFrame(scanLoopId);
-                scanLoopId = null;
-            }
-            if (activeStream) {
-                activeStream.getTracks().forEach(t => t.stop());
-                activeStream = null;
-            }
-            currentVideoTrack = null;
-            if (quaggaActive && window.Quagga) {
-                Quagga.stop();
-                quaggaActive = false;
-            }
-        }
-
-        async function adjustZoom(delta) {
-            if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
-            const caps = currentVideoTrack.getCapabilities();
-            if (!caps.zoom) {
-                updateStatus('الجهاز الحالي لا يدعم التكبير الرقمي للكاميرا.');
-                return;
-            }
-            currentZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, currentZoom + delta));
-            try {
-                await currentVideoTrack.applyConstraints({ advanced: [{ zoom: currentZoom }] });
-                updateStatus(`مستوى التكبير الحالي: ${currentZoom.toFixed(1)}x`);
-            } catch (_) {}
-        }
-
-        async function toggleFlash() {
-            if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
-            const caps = currentVideoTrack.getCapabilities();
-            if (!caps.torch) {
-                updateStatus('الفلاش غير متاح على هذه الكاميرا.');
-                return;
-            }
-            torchEnabled = !torchEnabled;
-            try {
-                await currentVideoTrack.applyConstraints({ advanced: [{ torch: torchEnabled }] });
-                document.getElementById('flash-btn').textContent = torchEnabled ? 'إطفاء الفلاش' : 'فلاش';
-            } catch (_) {}
-        }
-
-        // قراءة باركود من صورة مرفوعة مع معالجة تباين لتسهيل قراءة الباركود الضعيف
-        async function scanUploadedImage(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const img = new Image();
-            img.onload = async () => {
-                const canvas = document.createElement('canvas');
-                const scale = img.width < 1000 ? 2 : 1;
-                canvas.width = img.width * scale;
-                canvas.height = img.height * scale;
-                const ctx = canvas.getContext('2d');
-                ctx.filter = 'contrast(165%) grayscale(100%)';
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                let foundCode = '';
-                if ('BarcodeDetector' in window) {
-                    try {
-                        const detector = new BarcodeDetector({
-                            formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'qr_code', 'data_matrix']
-                        });
-                        const res = await detector.detect(canvas);
-                        if (res && res.length > 0) foundCode = res[0].rawValue;
-                    } catch (_) {}
-                }
-
-                if (!foundCode && window.ZXing) {
-                    try {
-                        const reader = new ZXing.BrowserMultiFormatReader();
-                        const res = await reader.decodeFromImageUrl(canvas.toDataURL('image/png'));
-                        if (res && res.text) foundCode = res.text;
-                    } catch (_) {}
-                }
-
-                if (foundCode) {
-                    handleDetectedBarcode(String(foundCode).trim(), true);
-                } else {
-                    updateStatus('لم يتمكن المحرك من فك الباركود في الصورة. فعّل التعديل اليدوي وأدخل البيانات مباشرة.');
-                }
-                event.target.value = '';
-            };
-            img.src = URL.createObjectURL(file);
-        }
-
-        // تفكيك بيانات الباركود وتسجيلها تلقائياً
-        // يدعم الصيغ المفصولة بـ | أو ; أو , أو - مثل: IN|برتقال أبو سرة|13|درجة أولى|2
-        // أو: برتقال أبو سرة|13|درجة أولى
-        // أو كود رقمي/نصي بسيط
-        function parseBarcodePayload(rawText) {
-            const separator = rawText.includes('|') ? '|' : (rawText.includes(';') ? ';' : (rawText.includes(',') ? ',' : null));
-            let mode = state.activeMode;
-            let product = rawText;
-            let size = 'قياسي';
-            let grade = 'غير محدد';
-            let qty = parseInt(document.getElementById('quantity').value, 10) || 1;
-
-            if (separator) {
-                const parts = rawText.split(separator).map(p => p.trim()).filter(Boolean);
-                if (parts.length >= 2 && (parts[0].toUpperCase() === 'IN' || parts[0].toUpperCase() === 'OUT' || parts[0] === 'دخول' || parts[0] === 'خروج')) {
-                    mode = (parts[0].toUpperCase() === 'OUT' || parts[0] === 'خروج') ? 'OUT' : 'IN';
-                    parts.shift();
-                }
-                product = parts[0] || rawText;
-                size = parts[1] || 'قياسي';
-                grade = parts[2] || 'غير محدد';
-                if (parts[3] && !Number.isNaN(Number(parts[3])) && Number(parts[3]) > 0) {
-                    qty = parseInt(parts[3], 10);
-                }
-            }
-
-            return { mode, product, size, grade, qty, rawText };
-        }
-
-        function handleDetectedBarcode(rawText, bypassCooldown = false) {
-            if (!rawText) return;
-            const now = Date.now();
-            if (!bypassCooldown && rawText === lastScannedCode && (now - lastScannedAt) < 2500) {
-                return;
-            }
-            lastScannedCode = rawText;
-            lastScannedAt = now;
-
-            const parsed = parseBarcodePayload(rawText);
-            setMode(parsed.mode, true);
-
-            document.getElementById('raw-barcode-value').value = parsed.rawText;
-            document.getElementById('auto-product').value = parsed.product;
-            document.getElementById('auto-size').value = parsed.size;
-            document.getElementById('auto-grade').value = parsed.grade;
-            document.getElementById('quantity').value = parsed.qty;
-
-            recordMovement(parsed.product, parsed.size, parsed.grade, parsed.qty, false);
-        }
-
-        function recordMovement(prodArg, sizeArg, gradeArg, qtyArg, isManualSubmit) {
-            const fridge = document.getElementById('fridge-select').value;
-            const product = (prodArg ?? document.getElementById('auto-product').value).trim();
-            const size = (sizeArg ?? document.getElementById('auto-size').value).trim() || 'قياسي';
-            const grade = (gradeArg ?? document.getElementById('auto-grade').value).trim() || 'غير محدد';
-            const qty = parseInt(qtyArg ?? document.getElementById('quantity').value, 10) || 1;
-            const rawBarcode = document.getElementById('raw-barcode-value').value.trim() || (isManualSubmit ? 'إدخال يدوي' : product);
-
-            if (!product) {
-                updateStatus('يرجى توجيه الكاميرا على الباركود أو إدخال الصنف أولاً.');
-                return;
-            }
-
-            const key = `${fridge}|${product}|${size}|${grade}`;
-            if (!state.inventory[key]) state.inventory[key] = 0;
-
-            if (state.activeMode === 'IN') {
-                state.inventory[key] += qty;
-            } else {
-                state.inventory[key] = Math.max(0, state.inventory[key] - qty);
-            }
-
-            const now = new Date();
-            state.logs.unshift({
-                date: now.toLocaleDateString('ar-EG'),
-                time: now.toLocaleTimeString('ar-EG'),
-                type: state.activeMode,
-                fridge,
-                product,
-                size,
-                grade,
-                qty,
-                barcode: rawBarcode
-            });
-
-            if (state.logs.length > 500) state.logs.pop();
-
-            saveState();
-            updateInventoryUI();
-            updateLogsUI();
-
-            updateStatus(
-                `تم تسجيل (${state.activeMode === 'IN' ? 'دخول' : 'خروج'}) عدد ${qty} بليتة — ${product} | حجم ${size} | ${grade} في ${fridge}.`
-            );
-        }
-
-        function updateInventoryUI() {
-            const tbody = document.querySelector('#inventory-table tbody');
-            tbody.innerHTML = '';
-            let totalPallets = 0;
-
-            const entries = Object.entries(state.inventory).filter(([, count]) => count > 0);
-            if (entries.length === 0) {
-                const row = tbody.insertRow();
-                const cell = row.insertCell(0);
-                cell.colSpan = 5;
-                cell.textContent = 'لا يوجد رصيد مسجل في الثلاجات حالياً.';
-            } else {
-                for (const [key, count] of entries) {
-                    const [fridge, product, size, grade] = key.split('|');
-                    totalPallets += count;
-                    const row = tbody.insertRow();
-                    row.insertCell(0).textContent = fridge;
-                    row.insertCell(1).textContent = product;
-                    row.insertCell(2).textContent = size;
-                    row.insertCell(3).textContent = grade;
-                    row.insertCell(4).textContent = count;
-                }
-            }
-
-            document.getElementById('daily-summary').textContent =
-                `إجمالي الرصيد الفعلي بالثلاجات: ${totalPallets} بليتة | إجمالي الحركات المسجلة: ${state.logs.length} حركة`;
-        }
-
-        function updateLogsUI() {
-            const tbody = document.querySelector('#logs-table tbody');
-            tbody.innerHTML = '';
-
-            if (state.logs.length === 0) {
-                const row = tbody.insertRow();
-                const cell = row.insertCell(0);
-                cell.colSpan = 6;
-                cell.textContent = 'لم يتم تسجيل أي حركات بعد.';
-                return;
-            }
-
-            state.logs.slice(0, 100).forEach(log => {
-                const row = tbody.insertRow();
-                row.insertCell(0).textContent = `${log.date} - ${log.time}`;
-
-                const typeCell = row.insertCell(1);
-                typeCell.innerHTML = `<span class="status-badge ${log.type === 'IN' ? 'status-in' : 'status-out'}">${log.type === 'IN' ? 'دخول' : 'خروج'}</span>`;
-
-                row.insertCell(2).textContent = log.fridge;
-                row.insertCell(3).textContent = `${log.product} - ${log.size} (${log.grade})`;
-                row.insertCell(4).textContent = log.qty;
-                row.insertCell(5).textContent = log.barcode;
-            });
-        }
-
-        // تصدير ملف إكسيل حقيقي (.xlsx) يحتوي على ورقتين: الجرد الفعلي وسجل الحركات للمحاسب
-        function exportExcelXLSX() {
-            if (!window.XLSX) {
-                alert('مكتبة تصدير الإكسيل غير محملة حالياً.');
-                return;
-            }
-
-            const inventoryRows = Object.entries(state.inventory)
-                .filter(([, count]) => count > 0)
-                .map(([key, count]) => {
-                    const [fridge, product, size, grade] = key.split('|');
-                    return {
-                        'الثلاجة': fridge,
-                        'الصنف': product,
-                        'الحجم': size,
-                        'الدرجة / الفرز': grade,
-                        'الرصيد الفعلي (بليتة)': count
-                    };
-                });
-
-            const logRows = state.logs.map(log => ({
-                'التاريخ': log.date,
-                'الوقت': log.time,
-                'نوع الحركة': log.type === 'IN' ? 'دخول' : 'خروج',
-                'الثلاجة': log.fridge,
-                'الصنف': log.product,
-                'الحجم': log.size,
-                'الدرجة / الفرز': log.grade,
-                'الكمية (بليتة)': log.qty,
-                'قيمة الباركود': log.barcode
-            }));
-
-            const wb = XLSX.utils.book_new();
-            const wsInventory = XLSX.utils.json_to_sheet(
-                inventoryRows.length ? inventoryRows : [{ 'الثلاجة': '', 'الصنف': '', 'الحجم': '', 'الدرجة / الفرز': '', 'الرصيد الفعلي (بليتة)': 0 }]
-            );
-            const wsLogs = XLSX.utils.json_to_sheet(
-                logRows.length ? logRows : [{ 'التاريخ': '', 'الوقت': '', 'نوع الحركة': '', 'الثلاجة': '', 'الصنف': '', 'الحجم': '', 'الدرجة / الفرز': '', 'الكمية (بليتة)': 0, 'قيمة الباركود': '' }]
-            );
-
-            XLSX.utils.book_append_sheet(wb, wsInventory, 'الجرد الفعلي');
-            XLSX.utils.book_append_sheet(wb, wsLogs, 'سجل الحركات');
-
-            const today = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `جرد_محطة_خيرات_النيل_${today}.xlsx`);
-        }
-
-        function clearAllData() {
-            if (!confirm('هل أنت متأكد من مسح جميع بيانات الجرد وسجل الحركات؟')) return;
-            state.inventory = {};
-            state.logs = [];
-            saveState();
-            updateInventoryUI();
-            updateLogsUI();
-            updateStatus('تم مسح السجلات بنجاح.');
-        }
-    </script>
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows.length ? invRows : [{ 'الثلاجة': '', 'المطور': DEVELOPER_NAME }]), 'الجرد الفعلي');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ 'التاريخ': '', 'المطور': DEVELOPER_NAME }]), 'سجل الحركات');
+        XLSX.writeFile(wb, `جرد_محطة_خيرات_النيل_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+</script>
 </body>
 </html>

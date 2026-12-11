@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>محطة خيرات النيل - الإدارة الذكية</title>
+<title>محطة خيرات النيل - نظام الجرد والتشغيل الفعلي</title>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
@@ -11,11 +11,11 @@
         --primary-color: #d97706;
         --primary-dark: #b45309;
         --secondary-color: #3f6212;
-        --bg-glass: rgba(15, 23, 42, 0.34);
-        --bg-glass-card: rgba(15, 23, 42, 0.46);
-        --border-glass: rgba(255, 255, 255, 0.24);
-        --text-color: #f8fafc;
-        --text-muted: #e2e8f0;
+        --bg-glass: rgba(15, 23, 42, 0.22);
+        --bg-glass-card: rgba(15, 23, 42, 0.32);
+        --border-glass: rgba(255, 255, 255, 0.28);
+        --text-color: #ffffff;
+        --text-muted: #f1f5f9;
         --accent-in: #16a34a;
         --accent-out: #dc2626;
     }
@@ -27,12 +27,13 @@
         margin: 0;
         padding: 0;
         color: var(--text-color);
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.52) 0%, rgba(39, 55, 24, 0.48) 50%, rgba(120, 53, 15, 0.48) 100%),
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.38) 0%, rgba(39, 55, 24, 0.34) 50%, rgba(120, 53, 15, 0.34) 100%),
                     url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1920&q=80');
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
         min-height: 100vh;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
     }
 
     .overlay {
@@ -41,73 +42,68 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 1.5rem 1rem 2rem;
+        padding: 1.2rem 0.9rem 2rem;
     }
 
     header {
         text-align: center;
         width: 100%;
-        max-width: 720px;
-        margin-bottom: 1.2rem;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        padding: 1.4rem 1.5rem;
+        max-width: 750px;
+        margin-bottom: 1rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 1.2rem 1.4rem;
         border-radius: 22px;
         border: 1px solid var(--border-glass);
         background: var(--bg-glass-card);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     }
 
     header h1 {
         margin: 0;
-        font-size: 2rem;
-        background: linear-gradient(to left, #fbbf24, #fb923c, #4ade80);
+        font-size: 1.95rem;
+        background: linear-gradient(to left, #fde047, #fb923c, #4ade80);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
+        text-shadow: none;
     }
 
-    header p { margin: 0.45rem 0 0; color: var(--text-muted); font-size: 1rem; }
+    header p { margin: 0.4rem 0 0; color: var(--text-muted); font-size: 0.96rem; }
 
-    .header-sig {
+    .dev-badge-ornate {
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
-        margin-top: 0.85rem;
-        padding: 0.35rem 1rem;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+        padding: 0.35rem 1.25rem;
         border-radius: 999px;
-        background: rgba(251, 191, 36, 0.14);
-        border: 1px solid rgba(251, 191, 36, 0.45);
-        color: #fde68a;
-        font-size: 0.88rem;
-        font-weight: 600;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    }
-
-    .header-sig .sig-mark {
-        font-style: italic;
-        font-family: Georgia, 'Times New Roman', serif;
-        color: #fbbf24;
-        font-size: 0.96rem;
+        background: rgba(15, 23, 42, 0.42);
+        border: 1px solid rgba(253, 224, 71, 0.55);
+        color: #fef08a;
+        font-size: 0.95rem;
+        font-weight: bold;
+        letter-spacing: 0.4px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.22);
     }
 
     .tabs {
         display: flex;
         gap: 0.6rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
         background: var(--bg-glass);
-        padding: 0.45rem;
+        padding: 0.4rem;
         border-radius: 50px;
         border: 1px solid var(--border-glass);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
     }
 
     .tab-btn {
         background: transparent;
         border: none;
         color: var(--text-muted);
-        padding: 0.7rem 1.6rem;
-        font-size: 1.05rem;
+        padding: 0.65rem 1.5rem;
+        font-size: 1.02rem;
         font-weight: bold;
         border-radius: 50px;
         cursor: pointer;
@@ -115,71 +111,72 @@
     }
 
     .tab-btn.active {
-        background: linear-gradient(135deg, #f59e0b, var(--primary-color));
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(217, 119, 6, 0.9));
         color: #fff;
         box-shadow: 0 4px 16px rgba(217, 119, 6, 0.4);
     }
 
-    .content-section { display: none; width: 100%; max-width: 720px; }
+    .content-section { display: none; width: 100%; max-width: 750px; }
     .content-section.active { display: block; }
 
     .glass-card {
         background: var(--bg-glass-card);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(11px);
+        -webkit-backdrop-filter: blur(11px);
         border: 1px solid var(--border-glass);
         border-radius: 22px;
-        padding: 1.5rem;
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-        margin-bottom: 1.5rem;
+        padding: 1.35rem;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
+        margin-bottom: 1.3rem;
     }
 
     .scanner-toolbar {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.6rem;
+        gap: 0.5rem;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.8rem;
     }
 
     .scanner-badge {
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         padding: 0.35rem 0.75rem;
         border-radius: 999px;
-        background: rgba(15, 23, 42, 0.45);
+        background: rgba(15, 23, 42, 0.38);
         border: 1px solid var(--border-glass);
         color: #fde68a;
     }
 
-    .mini-controls { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .mini-controls { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
     .mini-btn {
-        background: rgba(15, 23, 42, 0.45);
+        background: rgba(15, 23, 42, 0.38);
         color: #fff;
         border: 1px solid var(--border-glass);
         border-radius: 10px;
-        padding: 0.45rem 0.75rem;
-        font-size: 0.88rem;
+        padding: 0.45rem 0.7rem;
+        font-size: 0.85rem;
+        font-weight: 600;
         cursor: pointer;
         transition: 0.2s;
     }
 
-    .mini-btn:hover { background: rgba(255, 255, 255, 0.2); }
-    .mini-btn.active { background: rgba(22, 163, 74, 0.85); border-color: #4ade80; }
+    .mini-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .mini-btn.active { background: rgba(22, 163, 74, 0.82); border-color: #4ade80; }
 
     .scanner-container {
         position: relative;
         width: 100%;
-        height: 290px;
+        height: 270px;
         border-radius: 16px;
         overflow: hidden;
-        border: 2px dashed rgba(251, 191, 36, 0.75);
+        border: 2px dashed rgba(253, 224, 71, 0.8);
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(2, 6, 23, 0.45);
-        margin-bottom: 1rem;
+        background: rgba(2, 6, 23, 0.28);
+        margin-bottom: 0.9rem;
     }
 
     #camera-video { width: 100%; height: 100%; object-fit: cover; }
@@ -191,9 +188,9 @@
         transform: translate(-50%, -50%);
         width: 78%;
         height: 62%;
-        border: 2px solid #fbbf24;
+        border: 2px solid #fde047;
         border-radius: 12px;
-        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.28);
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.18);
         pointer-events: none;
     }
 
@@ -215,23 +212,24 @@
     }
 
     .scan-status {
-        margin-bottom: 1rem;
+        margin-bottom: 0.95rem;
         padding: 0.75rem 1rem;
         border-radius: 12px;
-        background: rgba(15, 23, 42, 0.42);
+        background: rgba(15, 23, 42, 0.35);
         border: 1px solid var(--border-glass);
-        font-size: 0.95rem;
-        color: #f8fafc;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #ffffff;
     }
 
-    .mode-selector { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .mode-selector { display: flex; gap: 0.7rem; margin-bottom: 1rem; }
 
     .mode-btn {
         flex: 1;
         padding: 0.85rem;
         border: 1px solid var(--border-glass);
         border-radius: 12px;
-        background: rgba(15, 23, 42, 0.38);
+        background: rgba(15, 23, 42, 0.32);
         color: var(--text-muted);
         font-size: 1.05rem;
         font-weight: bold;
@@ -242,107 +240,169 @@
     .mode-btn.active.in { background: rgba(22, 163, 74, 0.85); color: #fff; border-color: #4ade80; }
     .mode-btn.active.out { background: rgba(220, 38, 38, 0.85); color: #fff; border-color: #f87171; }
 
-    .form-group { margin-bottom: 1.15rem; }
+    .form-group { margin-bottom: 1.05rem; }
 
-    label { display: block; margin-bottom: 0.45rem; color: var(--text-color); font-weight: bold; font-size: 0.98rem; }
+    label { display: block; margin-bottom: 0.4rem; color: var(--text-color); font-weight: bold; font-size: 0.95rem; }
 
     select, input {
         width: 100%;
-        padding: 0.85rem 1rem;
+        padding: 0.8rem 0.95rem;
         border-radius: 12px;
         border: 1px solid var(--border-glass);
-        background: rgba(15, 23, 42, 0.45);
+        background: rgba(15, 23, 42, 0.36);
         color: #fff;
-        font-size: 0.98rem;
+        font-size: 0.96rem;
+        font-weight: 600;
     }
 
     select option { background-color: #0f172a; color: #fff; }
+    input[readonly] { background: rgba(15, 23, 42, 0.24); color: #fef08a; }
 
-    input[readonly] { background: rgba(15, 23, 42, 0.32); color: #fde68a; }
-
-    .form-row, .form-row-3 { display: grid; gap: 0.65rem; margin-top: 0.6rem; }
+    .form-row, .form-row-3 { display: grid; gap: 0.6rem; margin-top: 0.55rem; }
     .form-row { grid-template-columns: repeat(2, 1fr); }
     .form-row-3 { grid-template-columns: repeat(3, 1fr); }
 
     .btn {
         width: 100%;
-        padding: 0.9rem 1.1rem;
+        padding: 0.88rem 1.1rem;
         border: none;
         border-radius: 12px;
-        font-size: 1.05rem;
+        font-size: 1.04rem;
         font-weight: bold;
         cursor: pointer;
         transition: all 0.25s ease;
     }
 
     .btn-primary {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.92));
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(217, 119, 6, 0.9));
         color: #fff;
-        box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
+        box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
     }
-
-    .btn-primary:hover { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); }
 
     .btn-secondary {
-        background: rgba(15, 23, 42, 0.42);
+        background: rgba(15, 23, 42, 0.35);
         color: #fff;
         border: 1px solid var(--border-glass);
-        margin-top: 0.5rem;
-        padding: 0.65rem;
-        font-size: 0.95rem;
+        margin-top: 0.45rem;
+        padding: 0.6rem;
+        font-size: 0.92rem;
     }
 
-    .btn-excel {
-        background: linear-gradient(135deg, rgba(21, 128, 61, 0.9), rgba(63, 98, 18, 0.9));
-        color: #fff;
-        display: inline-block;
-        text-decoration: none;
-        padding: 0.9rem 1.5rem;
-        border-radius: 12px;
-        font-weight: bold;
-        margin-top: 1rem;
-        border: none;
+    /* بطاقات ملخص اليوم التفاعلية */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .kpi-card {
+        background: rgba(15, 23, 42, 0.36);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 1rem 0.75rem;
+        text-align: center;
         cursor: pointer;
+        transition: transform 0.2s, background 0.2s;
     }
 
-    .actions-bar { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        background: rgba(15, 23, 42, 0.52);
+    }
+
+    .kpi-card.in-card { border-bottom: 3px solid #4ade80; }
+    .kpi-card.out-card { border-bottom: 3px solid #f87171; }
+    .kpi-card.stock-card { border-bottom: 3px solid #fde047; }
+
+    .kpi-title { font-size: 0.88rem; color: #e2e8f0; margin-bottom: 0.35rem; font-weight: bold; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: #fff; }
+    .kpi-hint { font-size: 0.76rem; color: #fde68a; margin-top: 0.3rem; }
+
+    .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+
+    .filter-bar input, .filter-bar select {
+        flex: 1;
+        min-width: 140px;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+    }
 
     .table-wrap {
         width: 100%;
         overflow-x: auto;
         border-radius: 12px;
         border: 1px solid var(--border-glass);
-        margin-top: 0.6rem;
+        margin-top: 0.5rem;
     }
 
-    table { width: 100%; border-collapse: collapse; min-width: 520px; background: rgba(15, 23, 42, 0.34); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: rgba(15, 23, 42, 0.28); }
+    th, td { padding: 0.75rem 0.85rem; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.9rem; }
+    th { background: rgba(15, 23, 42, 0.48); color: #fef08a; }
 
-    th, td { padding: 0.8rem 0.9rem; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.92rem; }
-
-    th { background: rgba(15, 23, 42, 0.52); color: #fde68a; }
-
-    .status-badge { padding: 0.25rem 0.65rem; border-radius: 8px; font-size: 0.82rem; font-weight: bold; }
+    .status-badge { padding: 0.22rem 0.6rem; border-radius: 8px; font-size: 0.8rem; font-weight: bold; }
     .status-in { background: rgba(22, 163, 74, 0.88); color: #fff; }
     .status-out { background: rgba(220, 38, 38, 0.88); color: #fff; }
 
-    .dev-signature {
-        margin-top: auto;
-        padding: 0.65rem 1.3rem;
-        border-radius: 999px;
+    .del-btn {
+        background: rgba(220, 38, 38, 0.75);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.25rem 0.55rem;
+        font-size: 0.78rem;
+        cursor: pointer;
+    }
+
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+
+    .btn-excel {
+        flex: 1;
+        min-width: 180px;
+        background: linear-gradient(135deg, rgba(21, 128, 61, 0.9), rgba(63, 98, 18, 0.9));
+        color: #fff;
+        padding: 0.85rem 1.1rem;
+        border-radius: 12px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .btn-backup {
         background: rgba(15, 23, 42, 0.45);
-        border: 1px solid rgba(251, 191, 36, 0.35);
+        color: #fde68a;
+        border: 1px solid rgba(253, 224, 71, 0.4);
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .dev-footer {
+        margin-top: auto;
+        padding: 0.65rem 1.4rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.36);
+        border: 1px solid rgba(253, 224, 71, 0.45);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-        font-size: 0.9rem;
-        color: #fde68a;
-        letter-spacing: 0.3px;
+        font-size: 0.95rem;
+        font-weight: bold;
+        color: #fef08a;
     }
 
     .modal {
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(2, 6, 23, 0.65);
+        background: rgba(2, 6, 23, 0.72);
         justify-content: center;
         align-items: center;
         z-index: 1000;
@@ -350,18 +410,29 @@
     }
 
     .modal-content {
-        background: rgba(15, 23, 42, 0.78);
+        background: rgba(15, 23, 42, 0.86);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
-        padding: 1.5rem;
-        border-radius: 18px;
+        padding: 1.4rem;
+        border-radius: 20px;
         border: 1px solid var(--border-glass);
         width: 100%;
-        max-width: 420px;
+        max-width: 640px;
+        max-height: 85vh;
+        overflow-y: auto;
     }
 
-    @media (max-width: 560px) {
-        .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        padding-bottom: 0.6rem;
+    }
+
+    @media (max-width: 580px) {
+        .form-row, .form-row-3, .kpi-grid { grid-template-columns: 1fr; }
         header h1 { font-size: 1.6rem; }
     }
 </style>
@@ -370,15 +441,12 @@
 <div class="overlay">
     <header>
         <h1>محطة خيرات النيل</h1>
-        <p>دخول وخروج الثلاجات — قراءة باركود وتصدير شيت إكسيل</p>
-        <div class="header-sig">
-            <span>تصميم وتطوير</span>
-            <span class="sig-mark">~ محمد سالم ~</span>
-        </div>
+        <p>نظام إدارة مخزون الثلاجات والباركود الفعلي</p>
+        <div class="dev-badge-ornate">✦ ❖ المطور محمد سالم ❖ ✦</div>
     </header>
 
     <div class="tabs">
-        <button class="tab-btn active" id="tab-btn-operation" onclick="switchTab('operation')">التشغيل</button>
+        <button class="tab-btn active" id="tab-btn-operation" onclick="switchTab('operation')">التشغيل والباركود</button>
         <button class="tab-btn" id="tab-btn-inventory" onclick="switchTab('inventory')">الجرد والتقارير</button>
     </div>
 
@@ -403,16 +471,15 @@
             </div>
 
             <div class="scan-status" id="scan-status">
-                الكاميرا جاهزة. وجّهها على الباركود وسيتم تسجيل الحركة تلقائياً (أو اضغط زر التأكيد للتحكم اليدوي).
+                الكاميرا جاهزة. وجّهها على الباركود أو أدخل البيانات يدوياً.
             </div>
 
             <form id="operation-form" onsubmit="event.preventDefault(); recordMovement(null, null, null, null, true);">
-                <!-- زر التأكيد في أعلى النموذج مباشرة -->
-                <button type="submit" class="btn btn-primary" style="margin-bottom: 1.2rem;">تسجيل / تأكيد العملية الآن</button>
+                <button type="submit" class="btn btn-primary" style="margin-bottom: 1.1rem;">تسجيل / تأكيد العملية الآن</button>
 
                 <div class="mode-selector">
-                    <button type="button" class="mode-btn active in" id="mode-in" onclick="setMode('IN')">دخول ثلاجة</button>
-                    <button type="button" class="mode-btn out" id="mode-out" onclick="setMode('OUT')">خروج ثلاجة</button>
+                    <button type="button" class="mode-btn active in" id="mode-in" onclick="setMode('IN')">دخول ثلاجة (وارد)</button>
+                    <button type="button" class="mode-btn out" id="mode-out" onclick="setMode('OUT')">خروج ثلاجة (صادر)</button>
                 </div>
 
                 <div class="form-group">
@@ -422,15 +489,15 @@
                 </div>
 
                 <div class="form-group">
-                    <label>2. بيانات الباركود المستخرجة (تأكيد أو تعديل)</label>
-                    <input type="text" id="auto-product" placeholder="الصنف">
+                    <label>2. بيانات البليتة (من الباركود أو إدخال يدوي)</label>
+                    <input type="text" id="auto-product" placeholder="الصنف (مثال: برتقال أبو سرة)">
                     <div class="form-row-3">
-                        <input type="text" id="auto-size" placeholder="الحجم">
-                        <input type="text" id="auto-grade" placeholder="الدرجة">
-                        <input type="number" id="quantity" value="1" min="1" required placeholder="الكمية">
+                        <input type="text" id="auto-size" placeholder="الحجم (مثال: 180 / 85)">
+                        <input type="text" id="auto-grade" placeholder="الدرجة (أولى / ثانية)">
+                        <input type="number" id="quantity" value="1" min="1" required placeholder="عدد البليتات">
                     </div>
                     <div class="form-row">
-                        <input type="text" id="raw-barcode-value" placeholder="نص الباركود الخام" readonly>
+                        <input type="text" id="raw-barcode-value" placeholder="كود الباركود الخام" readonly>
                         <button type="button" class="mini-btn" style="padding:0.75rem" onclick="toggleManualEdit()">تفعيل التعديل اليدوي</button>
                     </div>
                 </div>
@@ -441,10 +508,32 @@
     <!-- القسم الثاني: الجرد والتقارير -->
     <div id="inventory" class="content-section">
         <div class="glass-card">
-            <h2>ملخص الرصيد الحالي</h2>
-            <p id="daily-summary">جارٍ التحميل...</p>
+            <h2 style="margin-top:0; font-size:1.25rem;">ملخص حركة اليوم والرصيد الفعلي (اضغط للتفاصيل)</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card in-card" onclick="openDailyDetails('IN')">
+                    <div class="kpi-title">وارد اليوم (دخول)</div>
+                    <div class="kpi-value" id="kpi-today-in">0</div>
+                    <div class="kpi-hint">اضغط لعرض شيت الوارد</div>
+                </div>
+                <div class="kpi-card out-card" onclick="openDailyDetails('OUT')">
+                    <div class="kpi-title">صادر اليوم (خروج)</div>
+                    <div class="kpi-value" id="kpi-today-out">0</div>
+                    <div class="kpi-hint">اضغط لعرض شيت الصادر</div>
+                </div>
+                <div class="kpi-card stock-card" onclick="document.getElementById('inventory-table').scrollIntoView({behavior:'smooth'})">
+                    <div class="kpi-title">الرصيد الفعلي بالثلاجات</div>
+                    <div class="kpi-value" id="kpi-total-stock">0</div>
+                    <div class="kpi-hint">إجمالي البليتات الحالية</div>
+                </div>
+            </div>
 
-            <h2>الجرد الفعلي حسب الثلاجة والصنف والحجم والفرز</h2>
+            <h2 style="font-size:1.2rem;">الجرد الفعلي الحالي حسب الثلاجة والصنف والحجم والدرجة</h2>
+            <div class="filter-bar">
+                <select id="filter-fridge" onchange="updateInventoryUI()">
+                    <option value="">كل الثلاجات</option>
+                </select>
+                <input type="text" id="filter-search" placeholder="بحث بالصنف أو الحجم..." oninput="updateInventoryUI()">
+            </div>
             <div class="table-wrap">
                 <table id="inventory-table">
                     <thead>
@@ -460,17 +549,18 @@
                 </table>
             </div>
 
-            <h2 style="margin-top:1.5rem;">سجل الحركات</h2>
+            <h2 style="margin-top:1.5rem; font-size:1.2rem;">سجل الحركات التفصيلي</h2>
             <div class="table-wrap">
                 <table id="logs-table">
                     <thead>
                         <tr>
-                            <th>الوقت</th>
+                            <th>التاريخ والوقت</th>
                             <th>الحركة</th>
                             <th>الثلاجة</th>
-                            <th>البيان</th>
+                            <th>الصنف والحجم والدرجة</th>
                             <th>الكمية</th>
                             <th>الباركود</th>
+                            <th>إجراء</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -478,17 +568,21 @@
             </div>
 
             <div class="actions-bar">
-                <button type="button" class="btn-excel" onclick="exportExcelXLSX()">تحميل شيت إكسيل (.xlsx) للمحاسب</button>
+                <button type="button" class="btn-excel" onclick="exportExcelXLSX()">تحميل تقرير الشركة الكامل (.xlsx)</button>
+                <button type="button" class="btn-backup" onclick="downloadBackupJSON()">نسخة احتياطية</button>
+                <button type="button" class="btn-backup" onclick="document.getElementById('restore-input').click()">استعادة نسخة</button>
+                <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restoreBackupJSON(event)">
             </div>
         </div>
     </div>
 
-    <footer class="dev-signature">✍🏻 إمضاء المطور: محمد سالم</footer>
+    <footer class="dev-footer">✦ ❖ المطور محمد سالم ❖ ✦</footer>
 </div>
 
+<!-- نافذة إضافة ثلاجة -->
 <div class="modal" id="fridge-modal">
-    <div class="modal-content">
-        <h3>إضافة ثلاجة جديدة</h3>
+    <div class="modal-content" style="max-width:420px;">
+        <h3>إضافة ثلاجة أو عنبر جديد</h3>
         <div class="form-group">
             <input type="text" id="new-fridge-name" placeholder="مثال: ثلاجة 3 - عنبر ج">
         </div>
@@ -497,9 +591,58 @@
     </div>
 </div>
 
+<!-- نافذة تفاصيل الوارد أو الصادر اليومي -->
+<div class="modal" id="daily-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="daily-modal-title" style="margin:0; color:#fde047;">تفاصيل حركة اليوم</h3>
+            <button type="button" class="mini-btn" style="background:#dc2626;" onclick="closeDailyModal()">إغلاق ✕</button>
+        </div>
+        <p id="daily-modal-summary" style="font-weight:bold; margin-top:0;"></p>
+        
+        <h4 style="margin-bottom:0.4rem; color:#fde68a;">1. ملخص مجمّع حسب الصنف والحجم والدرجة:</h4>
+        <div class="table-wrap" style="margin-bottom:1rem;">
+            <table id="daily-grouped-table">
+                <thead>
+                    <tr>
+                        <th>الثلاجة</th>
+                        <th>الصنف</th>
+                        <th>الحجم</th>
+                        <th>الدرجة</th>
+                        <th>إجمالي البليتات</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <h4 style="margin-bottom:0.4rem; color:#fde68a;">2. سجل عمليات اليوم بالتفصيل:</h4>
+        <div class="table-wrap">
+            <table id="daily-raw-table">
+                <thead>
+                    <tr>
+                        <th>الوقت</th>
+                        <th>الثلاجة</th>
+                        <th>الصنف</th>
+                        <th>الحجم</th>
+                        <th>الدرجة</th>
+                        <th>العدد</th>
+                        <th>الباركود</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="actions-bar">
+            <button type="button" class="btn-excel" id="export-daily-btn">تصدير شيت اليوم للإكسيل (.xlsx)</button>
+        </div>
+    </div>
+</div>
+
 <script>
-    const DEVELOPER_NAME = 'محمد سالم';
-    const STORAGE_KEY = 'khairat_el_nil_smart_inv_v7';
+    const DEVELOPER_NAME = 'المطور محمد سالم';
+    const STORAGE_KEY = 'khairat_el_nil_prod_v1';
 
     let state = {
         activeMode: 'IN',
@@ -518,21 +661,30 @@
     let lastScannedCode = '';
     let lastScannedAt = 0;
 
+    function getTodayISO() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
         loadState();
+        recalculateInventoryFromLogs();
         setMode(state.activeMode, false);
-        document.getElementById('toggle-auto-reg').classList.toggle('active', state.autoRegister);
-        document.getElementById('toggle-auto-reg').textContent = state.autoRegister ? 'التسجيل التلقائي: مفعل' : 'التسجيل اليدوي: مفعل';
+        updateAutoRegUI();
         populateFridges();
         setFieldsReadonly(true);
-        updateInventoryUI();
-        updateLogsUI();
+        refreshAllUI();
         startCameraScanner();
     });
 
     window.addEventListener('beforeunload', () => stopCameraScanner());
 
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
     function loadState() {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -549,6 +701,19 @@
         } catch (_) {}
     }
 
+    // إعادة احتساب الرصيد الفعلي بدقة 100% من سجل الحركات الفعلي
+    function recalculateInventoryFromLogs() {
+        const inv = {};
+        // نمر على السجل من الأقدم للأحدث
+        const chronological = [...state.logs].reverse();
+        chronological.forEach(log => {
+            const key = `${log.fridge}|${log.product}|${log.size}|${log.grade}`;
+            const delta = log.type === 'IN' ? Number(log.qty) : -Number(log.qty);
+            inv[key] = (inv[key] || 0) + delta;
+        });
+        state.inventory = inv;
+    }
+
     function switchTab(tabId) {
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
@@ -561,8 +726,7 @@
             document.getElementById('tab-btn-inventory').classList.add('active');
             document.getElementById('inventory').classList.add('active');
             stopCameraScanner();
-            updateInventoryUI();
-            updateLogsUI();
+            refreshAllUI();
         }
     }
 
@@ -573,12 +737,19 @@
         if (shouldSave) saveState();
     }
 
+    function updateAutoRegUI() {
+        const btn = document.getElementById('toggle-auto-reg');
+        btn.classList.toggle('active', state.autoRegister);
+        btn.textContent = state.autoRegister ? 'التسجيل التلقائي: مفعل' : 'التسجيل اليدوي: مفعل';
+    }
+
     function toggleAutoRegister() {
         state.autoRegister = !state.autoRegister;
-        document.getElementById('toggle-auto-reg').classList.toggle('active', state.autoRegister);
-        document.getElementById('toggle-auto-reg').textContent = state.autoRegister ? 'التسجيل التلقائي: مفعل' : 'التسجيل اليدوي: مفعل';
+        updateAutoRegUI();
         saveState();
-        updateStatus(state.autoRegister ? 'تم تفعيل الحفظ التلقائي عند مسح الباركود.' : 'لن يتم الحفظ تلقائياً، يمكنك الضغط على زر التأكيد العلوي.');
+        updateStatus(state.autoRegister
+            ? 'تم تفعيل التسجيل التلقائي فور قراءة الباركود.'
+            : 'تم التحويل للتسجيل اليدوي: اضغط زر التأكيد العلوي لحفظ العملية.');
     }
 
     function setFieldsReadonly(readonly) {
@@ -590,18 +761,29 @@
     function toggleManualEdit() {
         const isRO = document.getElementById('auto-product').readOnly;
         setFieldsReadonly(!isRO);
-        updateStatus(!isRO ? 'تم فتح الحقول للتعديل اليدوي.' : 'تم قفل الحقول للتحكم التلقائي.');
+        updateStatus(!isRO ? 'تم فتح الحقول للإدخال أو التعديل اليدوي.' : 'تم قفل الحقول للقراءة التلقائية من الباركود.');
     }
 
     function populateFridges() {
         const select = document.getElementById('fridge-select');
+        const filterSelect = document.getElementById('filter-fridge');
+        const currentFilter = filterSelect.value;
+
         select.innerHTML = '';
+        filterSelect.innerHTML = '<option value="">كل الثلاجات</option>';
+
         state.fridges.forEach(f => {
-            const opt = document.createElement('option');
-            opt.value = f;
-            opt.textContent = f;
-            select.appendChild(opt);
+            const opt1 = document.createElement('option');
+            opt1.value = f;
+            opt1.textContent = f;
+            select.appendChild(opt1);
+
+            const opt2 = document.createElement('option');
+            opt2.value = f;
+            opt2.textContent = f;
+            filterSelect.appendChild(opt2);
         });
+        filterSelect.value = currentFilter;
     }
 
     function showAddFridgeModal() {
@@ -609,7 +791,9 @@
         document.getElementById('new-fridge-name').focus();
     }
 
-    function hideAddFridgeModal() { document.getElementById('fridge-modal').style.display = 'none'; }
+    function hideAddFridgeModal() {
+        document.getElementById('fridge-modal').style.display = 'none';
+    }
 
     function addFridge() {
         const input = document.getElementById('new-fridge-name');
@@ -625,7 +809,12 @@
         hideAddFridgeModal();
     }
 
-    function updateStatus(msg) { document.getElementById('scan-status').textContent = msg; }
+    function updateStatus(msg, isError = false) {
+        const el = document.getElementById('scan-status');
+        el.textContent = msg;
+        el.style.borderColor = isError ? '#f87171' : 'rgba(255, 255, 255, 0.28)';
+        el.style.color = isError ? '#fecaca' : '#ffffff';
+    }
 
     async function startCameraScanner() {
         if (activeStream) return;
@@ -659,13 +848,12 @@
                 runZXingLoop(video);
             }
         } catch (err) {
-            console.warn('تعذر فتح الكاميرا:', err);
+            updateStatus('يرجى السماح بصلاحية الكاميرا من المتصفح أو استخدام الإدخال اليدوي / رفع صورة.');
         }
     }
 
     async function runScannerLoop(video, detector) {
         const zxingFallback = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
-
         const step = async () => {
             if (!activeStream) return;
             if (video.readyState === video.HAVE_ENOUGH_DATA) {
@@ -718,17 +906,27 @@
     }
 
     async function toggleFlash() {
-        if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
+        if (!currentVideoTrack) {
+            await startCameraScanner();
+        }
+        if (!currentVideoTrack || !currentVideoTrack.getCapabilities) {
+            updateStatus('تأكد من تشغيل الكاميرا أولاً لتشغيل الفلاش.');
+            return;
+        }
         const caps = currentVideoTrack.getCapabilities();
         if (!caps.torch) {
-            updateStatus('الفلاش غير متاح على هذه الكاميرا.');
+            updateStatus('هذه العدسة لا تدعم الفلاش، جرب التبديل للكاميرا الخلفية الرئيسية.');
             return;
         }
         torchEnabled = !torchEnabled;
         try {
             await currentVideoTrack.applyConstraints({ advanced: [{ torch: torchEnabled }] });
             document.getElementById('flash-btn').textContent = `فلاش: ${torchEnabled ? 'تشغيل' : 'إطفاء'}`;
-        } catch (_) {}
+            document.getElementById('flash-btn').classList.toggle('active', torchEnabled);
+        } catch (_) {
+            torchEnabled = false;
+            updateStatus('تعذر تشغيل الفلاش من المتصفح.');
+        }
     }
 
     async function scanUploadedImage(e) {
@@ -745,21 +943,21 @@
             let code = '';
             if ('BarcodeDetector' in window) {
                 try {
-                    const d = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'qr_code'] });
+                    const d = new BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code'] });
                     const res = await d.detect(canvas);
                     if (res && res[0]) code = res[0].rawValue;
                 } catch (_) {}
             }
             if (code) handleDetectedBarcode(code.trim(), true);
-            else updateStatus('تعذر فك الصورة، أدخل البيانات يدوياً.');
+            else updateStatus('تعذر قراءة الباركود من الصورة، يمكنك كتابة البيانات يدوياً.', true);
         };
         img.src = URL.createObjectURL(file);
     }
 
     function parsePayload(raw) {
-        const sep = raw.includes('|') ? '|' : (raw.includes(';') ? ';' : (raw.includes(',') ? ',' : null));
+        const sep = raw.includes('|') ? '|' : (raw.includes(';') ? ';' : (raw.includes(',') ? ',' : (raw.includes('-') ? '-' : null)));
         let mode = state.activeMode;
-        let product = raw, size = 'قياسي', grade = 'غير محدد';
+        let product = raw, size = 'قياسي', grade = 'درجة أولى';
         let qty = parseInt(document.getElementById('quantity').value, 10) || 1;
 
         if (sep) {
@@ -770,7 +968,7 @@
             }
             product = p[0] || raw;
             size = p[1] || 'قياسي';
-            grade = p[2] || 'غير محدد';
+            grade = p[2] || 'درجة أولى';
             if (p[3] && !Number.isNaN(Number(p[3])) && Number(p[3]) > 0) qty = parseInt(p[3], 10);
         }
         return { mode, product, size, grade, qty, rawText: raw };
@@ -793,85 +991,261 @@
         if (state.autoRegister) {
             recordMovement(p.product, p.size, p.grade, p.qty, false);
         } else {
-            updateStatus('تم تفكيك الباركود. اضغط على "تسجيل/تأكيد العملية الآن" في الأعلى.');
+            updateStatus('تم قراءة الباركود. اضغط "تسجيل / تأكيد العملية الآن" في الأعلى للاعتماد.');
         }
     }
 
     function recordMovement(prod, size, grade, qty, isManual) {
         const fridge = document.getElementById('fridge-select').value;
         const product = (prod ?? document.getElementById('auto-product').value).trim();
-        if (!product) { updateStatus('أدخل الصنف أو امسح الباركود.'); return; }
+        if (!product) {
+            updateStatus('يرجى إدخال اسم الصنف أو مسح الباركود أولاً.', true);
+            return;
+        }
         const s = (size ?? document.getElementById('auto-size').value).trim() || 'قياسي';
-        const g = (grade ?? document.getElementById('auto-grade').value).trim() || 'غير محدد';
+        const g = (grade ?? document.getElementById('auto-grade').value).trim() || 'درجة أولى';
         const q = parseInt(qty ?? document.getElementById('quantity').value, 10) || 1;
         const barcode = document.getElementById('raw-barcode-value').value.trim() || product;
 
+        if (q <= 0) {
+            updateStatus('الكمية يجب أن تكون 1 بليتة على الأقل.', true);
+            return;
+        }
+
         const key = `${fridge}|${product}|${s}|${g}`;
-        state.inventory[key] = (state.inventory[key] || 0) + (state.activeMode === 'IN' ? q : -q);
+        const currentStock = state.inventory[key] || 0;
+
+        // حماية الرصيد الفعلي: منع خروج كمية أكبر من الرصيد المتاح في الثلاجة
+        if (state.activeMode === 'OUT' && q > currentStock) {
+            updateStatus(`خطأ: الرصيد المتاح في (${fridge}) لصنف (${product} - حجم ${s} - ${g}) هو ${currentStock} بليتة فقط! لا يمكن خروج ${q}.`, true);
+            return;
+        }
+
+        state.inventory[key] = currentStock + (state.activeMode === 'IN' ? q : -q);
 
         const now = new Date();
         state.logs.unshift({
+            id: Date.now() + Math.random(),
+            isoDate: getTodayISO(),
             date: now.toLocaleDateString('ar-EG'),
             time: now.toLocaleTimeString('ar-EG'),
             type: state.activeMode,
             fridge, product, size: s, grade: g, qty: q, barcode
         });
 
-        if (state.logs.length > 500) state.logs.pop();
         saveState();
+        refreshAllUI();
+        updateStatus(`✔ تم تسجيل (${state.activeMode === 'IN' ? 'دخول' : 'خروج'}): ${product} | حجم ${s} | ${g} | العدد: ${q} بليتة — الرصيد الجديد: ${state.inventory[key]}`);
+    }
+
+    function deleteLog(id) {
+        if (!confirm('هل أنت متأكد من حذف هذه الحركة؟ سيتم تعديل الرصيد الفعلي تلقائياً.')) return;
+        state.logs = state.logs.filter(l => l.id !== id);
+        recalculateInventoryFromLogs();
+        saveState();
+        refreshAllUI();
+    }
+
+    function refreshAllUI() {
+        updateKPIs();
         updateInventoryUI();
         updateLogsUI();
-        updateStatus(`تم تسجيل (${state.activeMode === 'IN' ? 'دخول' : 'خروج'}): ${product} (${q}) في ${fridge}.`);
+    }
+
+    function updateKPIs() {
+        const today = getTodayISO();
+        let todayIn = 0;
+        let todayOut = 0;
+
+        state.logs.forEach(log => {
+            if (log.isoDate === today) {
+                if (log.type === 'IN') todayIn += Number(log.qty);
+                else if (log.type === 'OUT') todayOut += Number(log.qty);
+            }
+        });
+
+        let totalStock = 0;
+        Object.values(state.inventory).forEach(val => {
+            if (val > 0) totalStock += val;
+        });
+
+        document.getElementById('kpi-today-in').textContent = todayIn;
+        document.getElementById('kpi-today-out').textContent = todayOut;
+        document.getElementById('kpi-total-stock').textContent = totalStock;
     }
 
     function updateInventoryUI() {
         const tbody = document.querySelector('#inventory-table tbody');
         tbody.innerHTML = '';
-        let total = 0;
-        const entries = Object.entries(state.inventory).filter(([, c]) => c > 0);
-        
+        const filterFridge = document.getElementById('filter-fridge').value;
+        const filterSearch = document.getElementById('filter-search').value.trim().toLowerCase();
+
+        const entries = Object.entries(state.inventory).filter(([k, c]) => {
+            if (c <= 0) return false;
+            const [f, p, s, g] = k.split('|');
+            if (filterFridge && f !== filterFridge) return false;
+            if (filterSearch && !`${p} ${s} ${g}`.toLowerCase().includes(filterSearch)) return false;
+            return true;
+        });
+
         if (!entries.length) {
-            tbody.innerHTML = '<tr><td colspan="5">لا يوجد رصيد حالي في الثلاجات.</td></tr>';
-        } else {
-            entries.forEach(([k, c]) => {
-                total += c;
-                const [f, p, s, g] = k.split('|');
-                tbody.insertRow().innerHTML = `<td>${f}</td><td>${p}</td><td>${s}</td><td>${g}</td><td>${c}</td>`;
-            });
+            tbody.innerHTML = '<tr><td colspan="5">لا يوجد رصيد مطابق في الثلاجات حالياً.</td></tr>';
+            return;
         }
-        document.getElementById('daily-summary').textContent = `إجمالي الرصيد الفعلي: ${total} بليتة | الحركات: ${state.logs.length}`;
+
+        entries.forEach(([k, c]) => {
+            const [f, p, s, g] = k.split('|');
+            tbody.insertRow().innerHTML = `<td>${f}</td><td><strong>${p}</strong></td><td>${s}</td><td>${g}</td><td><strong style="color:#4ade80;">${c}</strong></td>`;
+        });
     }
 
     function updateLogsUI() {
         const tbody = document.querySelector('#logs-table tbody');
         tbody.innerHTML = '';
         if (!state.logs.length) {
-            tbody.innerHTML = '<tr><td colspan="6">لا توجد حركات مسجلة.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7">لا توجد حركات مسجلة حتى الآن.</td></tr>';
             return;
         }
-        state.logs.slice(0, 100).forEach(log => {
+        state.logs.slice(0, 150).forEach(log => {
             const row = tbody.insertRow();
             const badge = `<span class="status-badge ${log.type === 'IN' ? 'status-in' : 'status-out'}">${log.type === 'IN' ? 'دخول' : 'خروج'}</span>`;
-            row.innerHTML = `<td>${log.date} ${log.time}</td><td>${badge}</td><td>${log.fridge}</td><td>${log.product} - ${log.size} (${log.grade})</td><td>${log.qty}</td><td>${log.barcode}</td>`;
+            row.innerHTML = `
+                <td>${log.date} - ${log.time}</td>
+                <td>${badge}</td>
+                <td>${log.fridge}</td>
+                <td>${log.product} | حجم ${log.size} (${log.grade})</td>
+                <td><strong>${log.qty}</strong></td>
+                <td>${log.barcode}</td>
+                <td><button type="button" class="del-btn" onclick="deleteLog(${log.id})">حذف</button></td>
+            `;
         });
+    }
+
+    // فتح نافذة تفاصيل الوارد أو الصادر اليومي عند الضغط على البطاقات
+    function openDailyDetails(type) {
+        const today = getTodayISO();
+        const todayLogs = state.logs.filter(l => l.isoDate === today && l.type === type);
+        const typeLabel = type === 'IN' ? 'وارد اليوم (دخول الثلاجات)' : 'صادر اليوم (خروج الثلاجات)';
+
+        document.getElementById('daily-modal-title').textContent = `${typeLabel} — ${new Date().toLocaleDateString('ar-EG')}`;
+        const totalQty = todayLogs.reduce((acc, item) => acc + Number(item.qty), 0);
+        document.getElementById('daily-modal-summary').textContent = `إجمالي عدد البليتات: ${totalQty} بليتة (في ${todayLogs.length} حركة)`;
+
+        // 1. تجميع حسب الصنف والحجم والدرجة والثلاجة
+        const grouped = {};
+        todayLogs.forEach(l => {
+            const key = `${l.fridge}|${l.product}|${l.size}|${l.grade}`;
+            grouped[key] = (grouped[key] || 0) + Number(l.qty);
+        });
+
+        const groupedBody = document.querySelector('#daily-grouped-table tbody');
+        groupedBody.innerHTML = '';
+        const groupedEntries = Object.entries(grouped);
+        if (!groupedEntries.length) {
+            groupedBody.innerHTML = '<tr><td colspan="5">لا توجد حركات مسجلة اليوم.</td></tr>';
+        } else {
+            groupedEntries.forEach(([k, count]) => {
+                const [f, p, s, g] = k.split('|');
+                groupedBody.insertRow().innerHTML = `<td>${f}</td><td><strong>${p}</strong></td><td>${s}</td><td>${g}</td><td><strong style="color:#fde047;">${count}</strong></td>`;
+            });
+        }
+
+        // 2. التفاصيل الخام لكل حركة اليوم
+        const rawBody = document.querySelector('#daily-raw-table tbody');
+        rawBody.innerHTML = '';
+        if (!todayLogs.length) {
+            rawBody.innerHTML = '<tr><td colspan="7">لا توجد حركات.</td></tr>';
+        } else {
+            todayLogs.forEach(l => {
+                rawBody.insertRow().innerHTML = `<td>${l.time}</td><td>${l.fridge}</td><td>${l.product}</td><td>${l.size}</td><td>${l.grade}</td><td>${l.qty}</td><td>${l.barcode}</td>`;
+            });
+        }
+
+        document.getElementById('export-daily-btn').onclick = () => exportDailyExcel(type, todayLogs, groupedEntries);
+        document.getElementById('daily-modal').style.display = 'flex';
+    }
+
+    function closeDailyModal() {
+        document.getElementById('daily-modal').style.display = 'none';
+    }
+
+    function exportDailyExcel(type, todayLogs, groupedEntries) {
+        if (!window.XLSX) return;
+        const label = type === 'IN' ? 'وارد_اليوم' : 'صادر_اليوم';
+        const summaryRows = groupedEntries.map(([k, count]) => {
+            const [f, p, s, g] = k.split('|');
+            return { 'الثلاجة': f, 'الصنف': p, 'الحجم': s, 'الدرجة': g, 'إجمالي البليتات': count, 'المطور': DEVELOPER_NAME };
+        });
+        const detailRows = todayLogs.map(l => ({
+            'التاريخ': l.date, 'الوقت': l.time, 'الثلاجة': l.fridge, 'الصنف': l.product,
+            'الحجم': l.size, 'الدرجة': l.grade, 'العدد': l.qty, 'الباركود': l.barcode, 'المطور': DEVELOPER_NAME
+        }));
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ 'بيان': 'لا يوجد' }]), 'ملخص_المواصفات');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ 'بيان': 'لا يوجد' }]), 'تفاصيل_الحركات');
+        XLSX.writeFile(wb, `خيرات_النيل_${label}_${getTodayISO()}.xlsx`);
     }
 
     function exportExcelXLSX() {
         if (!window.XLSX) return;
+        const today = getTodayISO();
+
         const invRows = Object.entries(state.inventory).filter(([, c]) => c > 0).map(([k, c]) => {
             const [f, p, s, g] = k.split('|');
-            return { 'الثلاجة': f, 'الصنف': p, 'الحجم': s, 'الدرجة': g, 'الرصيد الفعلي (بليتة)': c, 'المطور': DEVELOPER_NAME };
+            return { 'الثلاجة': f, 'الصنف': p, 'الحجم': s, 'الدرجة': g, 'الرصيد الفعلي بالثلاجة (بليتة)': c, 'تاريخ التقرير': today, 'إعداد وتطوير': DEVELOPER_NAME };
         });
-        const logRows = state.logs.map(log => ({
-            'التاريخ': log.date, 'الوقت': log.time, 'الحركة': log.type === 'IN' ? 'دخول' : 'خروج',
+
+        const todayInRows = state.logs.filter(l => l.isoDate === today && l.type === 'IN').map(l => ({
+            'الوقت': l.time, 'الثلاجة': l.fridge, 'الصنف': l.product, 'الحجم': l.size, 'الدرجة': l.grade, 'الكمية': l.qty, 'الباركود': l.barcode
+        }));
+
+        const todayOutRows = state.logs.filter(l => l.isoDate === today && l.type === 'OUT').map(l => ({
+            'الوقت': l.time, 'الثلاجة': l.fridge, 'الصنف': l.product, 'الحجم': l.size, 'الدرجة': l.grade, 'الكمية': l.qty, 'الباركود': l.barcode
+        }));
+
+        const allLogRows = state.logs.map(log => ({
+            'التاريخ': log.date, 'الوقت': log.time, 'نوع الحركة': log.type === 'IN' ? 'دخول (وارد)' : 'خروج (صادر)',
             'الثلاجة': log.fridge, 'الصنف': log.product, 'الحجم': log.size, 'الدرجة': log.grade,
-            'الكمية': log.qty, 'الباركود': log.barcode, 'المطور': DEVELOPER_NAME
+            'الكمية': log.qty, 'الباركود': log.barcode, 'إعداد وتطوير': DEVELOPER_NAME
         }));
 
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows.length ? invRows : [{ 'الثلاجة': '', 'المطور': DEVELOPER_NAME }]), 'الجرد الفعلي');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ 'التاريخ': '', 'المطور': DEVELOPER_NAME }]), 'سجل الحركات');
-        XLSX.writeFile(wb, `جرد_محطة_خيرات_النيل_${new Date().toISOString().slice(0,10)}.xlsx`);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows.length ? invRows : [{ 'بيان': 'لا يوجد رصيد' }]), 'الجرد_الفعلي_للثلاجات');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(todayInRows.length ? todayInRows : [{ 'بيان': 'لا يوجد وارد اليوم' }]), 'وارد_اليوم');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(todayOutRows.length ? todayOutRows : [{ 'بيان': 'لا يوجد صادر اليوم' }]), 'صادر_اليوم');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allLogRows.length ? allLogRows : [{ 'بيان': 'لا توجد حركات' }]), 'سجل_الحركات_الشامل');
+        XLSX.writeFile(wb, `تقرير_محطة_خيرات_النيل_${today}.xlsx`);
+    }
+
+    function downloadBackupJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `نسخة_احتياطية_خيرات_النيل_${getTodayISO()}.json`;
+        a.click();
+    }
+
+    function restoreBackupJSON(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                if (parsed && Array.isArray(parsed.logs)) {
+                    state = parsed;
+                    recalculateInventoryFromLogs();
+                    saveState();
+                    populateFridges();
+                    refreshAllUI();
+                    alert('تمت استعادة النسخة الاحتياطية بنجاح وتحديث الجرد الفعلي.');
+                }
+            } catch (_) {
+                alert('ملف النسخة الاحتياطية غير صالح.');
+            }
+        };
+        reader.readAsText(file);
     }
 </script>
 </body>

@@ -164,6 +164,7 @@
 
     .mini-btn:hover { background: rgba(255, 255, 255, 0.22); }
     .mini-btn.active { background: rgba(22, 163, 74, 0.82); border-color: #4ade80; }
+    .mini-btn.locked { background: rgba(217, 119, 6, 0.88); border-color: #fde047; color: #fff; }
 
     .scanner-container {
         position: relative;
@@ -177,6 +178,7 @@
         justify-content: center;
         background: rgba(2, 6, 23, 0.28);
         margin-bottom: 0.9rem;
+        cursor: pointer;
     }
 
     #camera-video { width: 100%; height: 100%; object-fit: cover; }
@@ -186,12 +188,17 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 78%;
-        height: 62%;
+        width: 82%;
+        height: 60%;
         border: 2px solid #fde047;
         border-radius: 12px;
         box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.18);
         pointer-events: none;
+    }
+
+    .scanner-overlay.af-locked {
+        border-color: #4ade80;
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.18), 0 0 14px rgba(74, 222, 128, 0.65);
     }
 
     .scanner-overlay::after {
@@ -288,7 +295,6 @@
         font-size: 0.92rem;
     }
 
-    /* بطاقات ملخص اليوم التفاعلية */
     .kpi-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -456,6 +462,7 @@
             <div class="scanner-toolbar">
                 <span class="scanner-badge" id="scanner-engine-label">محرك القراءة: نشط</span>
                 <div class="mini-controls">
+                    <button type="button" class="mini-btn" id="af-lock-btn" onclick="toggleFocusLock()">قفل الفوكس: تلقائي</button>
                     <button type="button" class="mini-btn" onclick="adjustZoom(-0.5)">تصغير -</button>
                     <button type="button" class="mini-btn" onclick="adjustZoom(0.5)">تكبير +</button>
                     <button type="button" class="mini-btn" onclick="toggleFlash()" id="flash-btn">فلاش: إطفاء</button>
@@ -465,13 +472,13 @@
                 </div>
             </div>
 
-            <div class="scanner-container">
+            <div class="scanner-container" onclick="triggerTapFocus()" title="اضغط للتركيز على الكود">
                 <video id="camera-video" playsinline></video>
-                <div class="scanner-overlay"></div>
+                <div class="scanner-overlay" id="scanner-frame"></div>
             </div>
 
             <div class="scan-status" id="scan-status">
-                الكاميرا جاهزة. وجّهها على الباركود أو أدخل البيانات يدوياً.
+                الكاميرا جاهزة (فوكس تلقائي مستمر). وجّهها على الباركود أو اضغط زر قفل الفوكس عند وضوح الصورة.
             </div>
 
             <form id="operation-form" onsubmit="event.preventDefault(); recordMovement(null, null, null, null, true);">
@@ -656,6 +663,7 @@
     let currentVideoTrack = null;
     let currentZoom = 1;
     let torchEnabled = false;
+    let focusLocked = false;
     let zxingReader = null;
     let scanLoopId = null;
     let lastScannedCode = '';
@@ -701,10 +709,8 @@
         } catch (_) {}
     }
 
-    // إعادة احتساب الرصيد الفعلي بدقة 100% من سجل الحركات الفعلي
     function recalculateInventoryFromLogs() {
         const inv = {};
-        // نمر على السجل من الأقدم للأحدث
         const chronological = [...state.logs].reverse();
         chronological.forEach(log => {
             const key = `${log.fridge}|${log.product}|${log.size}|${log.grade}`;
@@ -816,6 +822,56 @@
         el.style.color = isError ? '#fecaca' : '#ffffff';
     }
 
+    // تطبيق وضع الفوكس (تلقائي مستمر أو مقفل)
+    async function applyFocusMode(lock) {
+        focusLocked = Boolean(lock);
+        const btn = document.getElementById('af-lock-btn');
+        const frame = document.getElementById('scanner-frame');
+        btn.classList.toggle('locked', focusLocked);
+        frame.classList.toggle('af-locked', focusLocked);
+        btn.textContent = focusLocked ? 'قفل الفوكس: مقفل 🔒' : 'قفل الفوكس: تلقائي';
+
+        if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
+        const caps = currentVideoTrack.getCapabilities();
+        const supportedModes = caps.focusMode || [];
+
+        const desiredMode = focusLocked
+            ? (supportedModes.includes('manual') ? 'manual' : (supportedModes.includes('single-shot') ? 'single-shot' : null))
+            : (supportedModes.includes('continuous') ? 'continuous' : (supportedModes.includes('single-shot') ? 'single-shot' : null));
+
+        if (desiredMode) {
+            try {
+                await currentVideoTrack.applyConstraints({ advanced: [{ focusMode: desiredMode }] });
+            } catch (_) {}
+        }
+    }
+
+    async function toggleFocusLock() {
+        if (!currentVideoTrack) {
+            await startCameraScanner();
+        }
+        await applyFocusMode(!focusLocked);
+        updateStatus(focusLocked
+            ? '🔒 تم قفل الفوكس الحالي لتثبيت وضوح الباركود ومنع الزغللة.'
+            : '🔓 تم إعادة الفوكس التلقائي المستمر.');
+    }
+
+    async function triggerTapFocus() {
+        if (!currentVideoTrack || !currentVideoTrack.getCapabilities) return;
+        const caps = currentVideoTrack.getCapabilities();
+        const modes = caps.focusMode || [];
+        const mode = modes.includes('single-shot') ? 'single-shot' : (modes.includes('continuous') ? 'continuous' : null);
+        if (mode) {
+            try {
+                await currentVideoTrack.applyConstraints({ advanced: [{ focusMode: mode }] });
+                if (focusLocked) {
+                    setTimeout(() => applyFocusMode(true), 600);
+                }
+                updateStatus('🎯 تم إعادة التركيز على الكود.');
+            } catch (_) {}
+        }
+    }
+
     async function startCameraScanner() {
         if (activeStream) return;
         const video = document.getElementById('camera-video');
@@ -825,7 +881,8 @@
                 video: {
                     facingMode: { ideal: 'environment' },
                     width: { ideal: 1920 },
-                    height: { ideal: 1080 }
+                    height: { ideal: 1080 },
+                    focusMode: { ideal: 'continuous' }
                 },
                 audio: false
             };
@@ -838,10 +895,11 @@
             currentVideoTrack = tracks[0] || null;
             torchEnabled = false;
             document.getElementById('flash-btn').textContent = 'فلاش: إطفاء';
+            await applyFocusMode(focusLocked);
 
             if ('BarcodeDetector' in window) {
                 const detector = new BarcodeDetector({
-                    formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code', 'data_matrix']
+                    formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'data_matrix']
                 });
                 runScannerLoop(video, detector);
             } else if (window.ZXing) {
@@ -854,14 +912,16 @@
 
     async function runScannerLoop(video, detector) {
         const zxingFallback = window.ZXing ? new ZXing.BrowserMultiFormatReader() : null;
+        let tick = 0;
         const step = async () => {
             if (!activeStream) return;
+            tick++;
             if (video.readyState === video.HAVE_ENOUGH_DATA) {
                 try {
                     const codes = await detector.detect(video);
                     if (codes && codes.length > 0 && codes[0].rawValue) {
                         handleDetectedBarcode(codes[0].rawValue.trim());
-                    } else if (zxingFallback) {
+                    } else if (zxingFallback && tick % 2 === 0) {
                         try {
                             const res = await zxingFallback.decodeFromVideoElement(video);
                             if (res && res.text) handleDetectedBarcode(res.text.trim());
@@ -948,6 +1008,13 @@
                     if (res && res[0]) code = res[0].rawValue;
                 } catch (_) {}
             }
+            if (!code && window.ZXing) {
+                try {
+                    const zr = new ZXing.BrowserMultiFormatReader();
+                    const zRes = await zr.decodeFromImageElement(img);
+                    if (zRes && zRes.text) code = zRes.text;
+                } catch (_) {}
+            }
             if (code) handleDetectedBarcode(code.trim(), true);
             else updateStatus('تعذر قراءة الباركود من الصورة، يمكنك كتابة البيانات يدوياً.', true);
         };
@@ -1015,7 +1082,6 @@
         const key = `${fridge}|${product}|${s}|${g}`;
         const currentStock = state.inventory[key] || 0;
 
-        // حماية الرصيد الفعلي: منع خروج كمية أكبر من الرصيد المتاح في الثلاجة
         if (state.activeMode === 'OUT' && q > currentStock) {
             updateStatus(`خطأ: الرصيد المتاح في (${fridge}) لصنف (${product} - حجم ${s} - ${g}) هو ${currentStock} بليتة فقط! لا يمكن خروج ${q}.`, true);
             return;
@@ -1121,7 +1187,6 @@
         });
     }
 
-    // فتح نافذة تفاصيل الوارد أو الصادر اليومي عند الضغط على البطاقات
     function openDailyDetails(type) {
         const today = getTodayISO();
         const todayLogs = state.logs.filter(l => l.isoDate === today && l.type === type);
@@ -1131,7 +1196,6 @@
         const totalQty = todayLogs.reduce((acc, item) => acc + Number(item.qty), 0);
         document.getElementById('daily-modal-summary').textContent = `إجمالي عدد البليتات: ${totalQty} بليتة (في ${todayLogs.length} حركة)`;
 
-        // 1. تجميع حسب الصنف والحجم والدرجة والثلاجة
         const grouped = {};
         todayLogs.forEach(l => {
             const key = `${l.fridge}|${l.product}|${l.size}|${l.grade}`;
@@ -1150,7 +1214,6 @@
             });
         }
 
-        // 2. التفاصيل الخام لكل حركة اليوم
         const rawBody = document.querySelector('#daily-raw-table tbody');
         rawBody.innerHTML = '';
         if (!todayLogs.length) {
